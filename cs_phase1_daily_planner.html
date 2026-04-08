@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0d0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CS Phase 1 · Programming Foundation &amp; Research Tooling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0e0d0b;
+      --bg2:        #161410;
+      --bg3:        #1d1b17;
+      --border:     rgba(255,255,255,0.07);
+      --border-hi:  rgba(255,255,255,0.13);
+      --text:       #e2dbd0;
+      --text-dim:   #8a8070;
+      --text-faint: #4a4540;
+      --gold:       #c9a96e;
+      --gold-dim:   rgba(201,169,110,0.18);
+      --cs-hue:     #c4a8c0;
+      --cs-dim:     rgba(196,168,192,0.14);
+      --cs-faint:   rgba(196,168,192,0.05);
+      --cs-border:  rgba(196,168,192,0.22);
+      --py-hue:     #c4a8c0;
+      --py-dim:     rgba(196,168,192,0.12);
+      --tool-latex: #a0bfa0;
+      --tool-git:   #a0b8c8;
+      --tool-zot:   #c8b090;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025; pointer-events: none; z-index: 0;
+    }
+
+    /* ── header ── */
+    header {
+      position: relative; z-index: 1;
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: stretch; gap: 0;
+      min-height: 56px;
+    }
+
+    .back-link {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 300;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-faint); text-decoration: none;
+      border-right: 1px solid var(--border);
+      padding-right: 1.5rem; margin-right: 1.5rem;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--text-dim); }
+    .back-link svg { width: 12px; height: 12px; opacity: 0.6; }
+
+    .header-center {
+      flex: 1; display: flex; align-items: center; gap: 1.25rem;
+      padding: 0.75rem 0;
+    }
+
+    .phase-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 400;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--cs-hue);
+      padding: 3px 9px;
+      border: 1px solid var(--cs-border);
+      border-radius: 20px;
+      background: var(--cs-faint);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 1rem; font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .header-meta {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; font-weight: 300;
+      color: var(--text-faint);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── progress bar ── */
+    .progress-section {
+      position: relative; z-index: 1;
+      padding: 1rem 2rem 0;
+    }
+
+    .progress-meta {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; color: var(--text-faint);
+    }
+
+    .progress-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; color: var(--cs-hue);
+    }
+
+    .progress-track {
+      height: 2px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--cs-hue) 0%, rgba(196,168,192,0.4) 100%);
+      transition: width 0.3s ease;
+    }
+
+    /* ── main layout ── */
+    .main-wrap {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100dvh - 56px - 40px);
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 760px) {
+      .main-wrap { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    /* ── sidebar: week selector ── */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0;
+      overflow-y: auto;
+      max-height: calc(100dvh - 120px);
+      position: sticky; top: 0;
+    }
+
+    .sidebar-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--text-faint);
+      padding: 0 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .week-list { display: flex; flex-direction: column; gap: 1px; }
+
+    .week-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.55rem 1.25rem;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; font-weight: 300;
+      text-align: left; width: 100%;
+      transition: background 0.12s, color 0.12s;
+      border-left: 2px solid transparent;
+    }
+
+    .week-btn:hover { background: rgba(255,255,255,0.03); color: var(--text); }
+
+    .week-btn.active {
+      color: var(--cs-hue);
+      background: var(--cs-faint);
+      border-left-color: var(--cs-hue);
+    }
+
+    .week-btn .wk-num {
+      font-size: 9px; opacity: 0.6;
+    }
+
+    /* ── content area ── */
+    .content {
+      padding: 1.5rem 2rem 3rem;
+      min-width: 0;
+    }
+
+    /* ── day strip ── */
+    .day-strip-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 0.75rem;
+    }
+
+    .week-label-text {
+      font-size: 1rem; font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .day-global-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; color: var(--text-faint);
+    }
+
+    .day-strip {
+      display: flex; gap: 5px; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+
+    .day-btn {
+      flex: 1; min-width: 52px; max-width: 90px;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 8px 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent; cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .day-btn:hover { background: rgba(255,255,255,0.03); }
+
+    .day-btn.active {
+      background: var(--cs-faint);
+      border-color: var(--cs-border);
+    }
+
+    .day-btn.today .day-name {
+      color: var(--cs-hue);
+    }
+
+    .day-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 400;
+      color: var(--text-dim); margin-bottom: 3px;
+    }
+
+    .day-date-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px; color: var(--text-faint);
+      text-align: center; line-height: 1.2;
+    }
+
+    .day-btn.active .day-name { color: var(--cs-hue); }
+    .day-btn.active .day-date-lbl { color: var(--text-dim); }
+
+    /* ── task cards ── */
+    .task-cards { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.85rem; }
+
+    .task-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+      background: var(--bg2);
+    }
+
+    .card-top {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .card-icon {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+
+    .icon-py   { background: rgba(196,168,192,0.12); }
+    .icon-latex{ background: rgba(160,191,160,0.12); }
+    .icon-git  { background: rgba(160,184,200,0.12); }
+    .icon-zot  { background: rgba(200,176,144,0.12); }
+
+    .card-track {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    .track-py    { color: var(--py-hue); }
+    .track-latex { color: var(--tool-latex); }
+    .track-git   { color: var(--tool-git); }
+    .track-zot   { color: var(--tool-zot); }
+
+    .card-duration {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+    }
+
+    .card-body {
+      font-size: 14.5px; line-height: 1.7;
+      color: var(--text);
+    }
+
+    .card-body em { font-style: italic; color: var(--text-dim); }
+
+    /* ── deliverable bar ── */
+    .deliverable-bar {
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      padding: 0.8rem 1.1rem;
+      background: var(--gold-faint, rgba(201,169,110,0.04));
+      font-size: 13.5px; line-height: 1.7;
+      color: var(--text-dim);
+    }
+
+    .deliverable-bar strong { color: var(--text); font-weight: 500; }
+
+    /* ── footer ── */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 0.9rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .footer-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+    }
+
+    /* ── deliverable badges in sidebar ── */
+    .sidebar-divider {
+      height: 1px; background: var(--border);
+      margin: 1rem 1.25rem;
+    }
+
+    .deliverable-list { padding: 0 1.25rem; }
+
+    .del-item {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      margin-bottom: 0.65rem;
+    }
+
+    .del-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--text-faint); flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    .del-dot.active { background: var(--cs-hue); }
+
+    .del-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 300;
+      color: var(--text-faint); line-height: 1.55;
+    }
+
+    /* ── animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    header { animation: fadeUp 0.35s ease both; }
+    .progress-section { animation: fadeUp 0.35s 0.06s ease both; }
+    .main-wrap { animation: fadeUp 0.4s 0.1s ease both; }
+
+    .task-card { animation: fadeUp 0.25s ease both; }
+    .task-card:nth-child(2) { animation-delay: 0.06s; }
+
+    @media (max-width: 760px) {
+      header { padding: 0 1rem; }
+      .header-meta { display: none; }
+      .content { padding: 1rem; }
+      .progress-section { padding: 0.75rem 1rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M8 2L4 6l4 4"/>
+    </svg>
+    Roadmap
+  </a>
+  <div class="header-center">
+    <div class="phase-badge">CS · Phase 1</div>
+    <div class="header-title">Programming Foundation &amp; Research Tooling</div>
+    <div class="header-meta">15 May – 30 Sep 2026 &nbsp;·&nbsp; 139 days &nbsp;·&nbsp; 208.5 hrs</div>
+  </div>
+</header>
+
+<!-- ── PROGRESS ── -->
+<div class="progress-section">
+  <div class="progress-meta">
+    <span class="progress-label" id="progress-label">Day 1 of 139</span>
+    <span class="progress-pct" id="progress-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main-wrap">
+
+  <!-- sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Weeks</div>
+    <div class="week-list" id="week-list"></div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Deliverables</div>
+    <div class="deliverable-list">
+      <div class="del-item">
+        <div class="del-dot active" id="d1-dot"></div>
+        <div class="del-text">D1 — cs_phase1_module.py<br>9 functions / classes</div>
+      </div>
+      <div class="del-item">
+        <div class="del-dot" id="d2-dot"></div>
+        <div class="del-text">D2 — LaTeX template repo<br>tagged v1.0</div>
+      </div>
+      <div class="del-item">
+        <div class="del-dot" id="d3-dot"></div>
+        <div class="del-text">D3 — Math Phase 1 doc<br>FTA · Cantor · Euclid</div>
+      </div>
+      <div class="del-item">
+        <div class="del-dot" id="d4-dot"></div>
+        <div class="del-text">D4 — Zotero library<br>Phase 1–2 bibliography</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- content -->
+  <main class="content">
+
+    <div class="day-strip-header">
+      <span class="week-label-text" id="week-label">Week 1 — May 15–21, 2026</span>
+      <span class="day-global-text" id="day-global"></span>
+    </div>
+
+    <div class="day-strip" id="day-strip"></div>
+
+    <div class="task-cards">
+
+      <!-- Python card -->
+      <div class="task-card">
+        <div class="card-top">
+          <div class="card-icon icon-py">🐍</div>
+          <span class="card-track track-py">Python · T1</span>
+          <span class="card-duration">60 min</span>
+        </div>
+        <div class="card-body" id="py-body">Loading…</div>
+      </div>
+
+      <!-- Tool card -->
+      <div class="task-card">
+        <div class="card-top">
+          <div class="card-icon" id="tool-icon">📝</div>
+          <span class="card-track" id="tool-track">LaTeX · T6</span>
+          <span class="card-duration">30 min</span>
+        </div>
+        <div class="card-body" id="tool-body">Loading…</div>
+      </div>
+
+    </div>
+
+    <div class="deliverable-bar" id="del-bar"></div>
+
+  </main>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-left">CS Phase 1 &nbsp;·&nbsp; 1.5 hrs/day &nbsp;·&nbsp; 60 min Python + 30 min Tooling</div>
+  <div class="footer-right" id="today-footer">—</div>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────────────────────
+
+const DAYS = [
+  // ── Week 1 ──
+  {w:1,d:"May 15",py:"Read <em>Automate the Boring Stuff</em> (ATBS) Ch. 1 (pp. 1–28). Write your first Python script: print a greeting, define 5 variables of different types (int, float, str, bool, complex), compute 17 % 5, 100 // 7, 2**10, and store results in named variables. Run and verify each output.",tool:"Install TeX Live (texlive-full or MiKTeX). Open your editor (VS Code + LaTeX Workshop recommended). Create first.tex with \\documentclass{article}, \\begin{document}, \\title{Mathematical Research Notes}, \\author{Your Name}, \\maketitle, \\end{document}. Compile and view the PDF.",tt:"LaTeX"},
+  {w:1,d:"May 16",py:"Read <em>How to Think Like a Computer Scientist</em> (HTLCS) Ch. 1–2. Practice: integer division //, modulo %, exponentiation **. Write a script that computes and prints: floor(√2), 2^10 − 1, the last 3 digits of 7^100 using %, and the binary representation of 255 using bin().",tool:"Add packages to the preamble: \\usepackage{amsmath}, \\usepackage{amsthm}, \\usepackage{amssymb}. Compile and verify no errors. Understand what each package provides — amsmath for equation environments, amsthm for theorem environments, amssymb for \\mathbb and special symbols.",tt:"LaTeX"},
+  {w:1,d:"May 17",py:"Read ATBS Ch. 2 (pp. 29–60). Write if/elif/else statements. Script 1: classify a number as positive/negative/zero. Script 2: classify as even/odd. Script 3: classify as prime/composite using a basic trial-division loop (check divisors 2 to n-1). Test each on 10 inputs.",tool:"Add \\usepackage{geometry} (set margins: left=2.5cm, right=2.5cm, top=3cm) and \\usepackage{hyperref} with colorlinks=true, linkcolor=blue, urlcolor=teal. Recompile and verify the page layout changed and the title has a clickable hyperlink.",tt:"LaTeX"},
+  {w:1,d:"May 18",py:"ATBS Ch. 2 continued — while and for loops. Write: (1) FizzBuzz for 1–100. (2) Sum of first n integers using a for loop; verify against n(n+1)/2. (3) Print all Fibonacci numbers below 500 using a while loop. (4) Count vowels in the string 'mathematical analysis'.",tool:"Learn \\section{}, \\subsection{}, \\subsubsection{}. Create a 3-section document: Section 1 — Integers and Divisibility, Section 2 — Prime Numbers, Section 3 — Modular Arithmetic. Add 2–3 lines of placeholder text (e.g., 'Content to be added.') in each. Compile.",tt:"LaTeX"},
+  {w:1,d:"May 19",py:"ATBS Ch. 2 — break, continue, range(). Write: (1) Print all perfect squares ≤ 1000. (2) Print all integers from 1–100 that are divisible by 3 but not by 9. (3) Use range(10, 0, -1) to print countdown 10–1. (4) Skip even numbers in range(1, 20) using continue.",tool:"Learn mathematical notation: \\frac{a}{b}, \\sum_{i=1}^{n} i, \\prod_{k=1}^{n} k, \\lim_{x \\to \\infty}, \\int_a^b f(x)\\,dx. Typeset these four formulas in a document, both inline ($...$) and display (\\[...\\]). Verify they render correctly.",tt:"LaTeX"},
+  {w:1,d:"May 20",py:"HTLCS Ch. 3 (Functions). Write: (1) is_divisible(a, b) → True if a divides b. (2) collatz(n) → prints the Collatz sequence starting at n (if even: n/2, if odd: 3n+1, stop at 1). (3) digit_sum(n) → sum of digits of n. Test each on 5 inputs.",tool:"Learn set notation: \\{x \\in \\mathbb{R} : x > 0\\}, quantifiers \\forall x, \\exists x. Typeset: (1) The definition of even integers. (2) The definition of divisibility: a \\mid b. (3) The statement ∀ n ∈ ℕ, n² ≥ n. Use \\mathbb{N}, \\mathbb{Z}, \\mathbb{R}.",tt:"LaTeX"},
+  {w:1,d:"May 21",py:"Week 1 consolidation. Collect all scripts into a folder week01/. Run every script and record outputs in a comment at the top of each file. Fix any errors. Write a short self-assessment (as a comment in a notes.py file): which concept was hardest this week?",tool:"Week 1 consolidation. Compile every .tex document written this week. Fix all LaTeX errors (red in the log). Review the PDFs: are equations formatted correctly? Are margins correct? Read the compiled output as a reader would.",tt:"LaTeX"},
+  // ── Week 2 ──
+  {w:2,d:"May 22",py:"Read ATBS Ch. 3 (pp. 61–96). Write functions with parameters and return values: (1) is_even(n) → bool. (2) sum_to(n) → n(n+1)/2. (3) digit_sum(n) → sum of digits. (4) hypotenuse(a, b) → √(a²+b²) using math.sqrt. Test each function on 5 inputs.",tool:"Define theorem environments in preamble: \\newtheorem{theorem}{Theorem}[section], \\newtheorem{lemma}[theorem]{Lemma}, \\newtheorem{definition}{Definition}[section]. Write one definition (even integer) and one theorem (infinitely many primes, statement only). Compile.",tt:"LaTeX"},
+  {w:2,d:"May 23",py:"ATBS Ch. 3 — multiple return values and default arguments. Write: (1) div_and_mod(a, b) → returns (quotient, remainder) as a tuple. (2) max_of_three(a, b, c) with a default c=0. (3) clamp(x, lo, hi) → returns x clamped to [lo, hi]. Test each.",tool:"Learn the proof environment from amsthm: \\begin{proof} ... \\end{proof}. The ∎ (QED) symbol appears automatically. Typeset: Theorem (infinitely many primes) + Proof (Euclid's argument: assume finitely many p₁…pₙ; consider p₁p₂…pₙ+1). Compile.",tt:"LaTeX"},
+  {w:2,d:"May 24",py:"HTLCS Ch. 3 — scope (local vs global variables). Write: (1) A function using a global counter (counter = 0; def increment(): global counter; counter += 1). (2) A pure-function alternative with no global state. (3) Explain in a comment why global state is dangerous.",tool:"Add environments: \\newtheorem{corollary}[theorem]{Corollary} and \\newtheorem{remark}{Remark}. Typeset a document with: Definition → Theorem → Lemma → Corollary → Remark, all on one topic (e.g. divisibility). Compile and check that numbering is automatic and sequential.",tt:"LaTeX"},
+  {w:2,d:"May 25",py:"The mathematical vs Python function distinction. Read the roadmap note: 'The programming concept of a function and the mathematical concept are not identical.' Write a 15-line comment block in functions_compare.py analysing: totality (Python functions may not return), domain/codomain, side effects, and currying.",tool:"\\newtheorem{proposition}[theorem]{Proposition}. Typeset the Division Algorithm as a proposition: ∀ a ∈ ℤ, b ∈ ℤ\\{0}, ∃! q, r ∈ ℤ such that a = bq + r and 0 ≤ r < |b|. Write a 3-line proof sketch in the proof environment. Compile.",tt:"LaTeX"},
+  {w:2,d:"May 26",py:"HTLCS Ch. 5 (Conditionals and recursion). Write: (1) factorial(n) recursively with base case n = 0 → 1. (2) fib(n) recursively. (3) Manually trace fib(5) by writing out every call on paper or as comments. Count how many times fib(1) and fib(2) are called.",tool:"Cross-referencing: \\label{thm:euclid} after \\begin{theorem}, then \\ref{thm:euclid} or \\eqref{eq:sum} in text. Create a document with 3 theorems where Theorem 3's proof says 'By Theorem~\\ref{thm:one} and Lemma~\\ref{lem:two}'. Compile and verify the numbers auto-populate.",tt:"LaTeX"},
+  {w:2,d:"May 27",py:"HTLCS Ch. 6 (Fruitful functions). Write gcd(a, b) recursively using the Euclidean algorithm: gcd(a, b) = gcd(b, a%b) with base case gcd(a, 0) = a. Verify: gcd(48, 18) = 6, gcd(100, 75) = 25, gcd(17, 5) = 1, gcd(0, 7) = 7. Import math and check against math.gcd().",tool:"Typeset a complete proof of the Euclidean Algorithm: state it as a theorem, write its proof using well-ordering (the remainders form a strictly decreasing non-negative sequence, so the algorithm terminates). Use \\begin{proof} ... \\end{proof}. Cross-reference from the text above.",tt:"LaTeX"},
+  {w:2,d:"May 28",py:"Week 2 consolidation. Create week02_functions.py with all functions from this week (is_even, sum_to, digit_sum, div_and_mod, max_of_three, clamp, factorial, fib, gcd). Write a main() function that calls each and prints results. Run it. Fix any errors. Comment every function.",tool:"Week 2 consolidation. Compile a clean 2-page LaTeX document containing: one definition, one theorem, one lemma, one proposition, one proof, two cross-references. All theorem numbers must be automatic. Zero LaTeX errors in the log. Save as week02_showcase.tex.",tt:"LaTeX"},
+  // ── Week 3 ──
+  {w:3,d:"May 29",py:"HTLCS Ch. 5–6 (recursion deeper). Write: (1) sum_digits_recursive(n) → sum of digits recursively. (2) power(a, n) → aⁿ recursively (base case n=0 → 1). (3) countdown(n) → prints n, n-1, …, 1, 'Liftoff!' recursively. Trace through power(2, 4) by hand.",tool:"Advanced math notation. Typeset the following in display mode: (1) \\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}. (2) \\binom{n}{k} = \\frac{n!}{k!(n-k)!}. (3) e = \\sum_{n=0}^{\\infty} \\frac{1}{n!}. Use \\mathbb{Z}, \\mathbb{N} for number sets. Compile clean.",tt:"LaTeX"},
+  {w:3,d:"May 30",py:"Stack frames and recursion cost. Write fib_count(n) that counts the number of recursive calls made by fib(n). Run for n = 10, 15, 20, 25. Write a comment explaining why the call count grows exponentially. Also write: what is fib(30)? Time it using import time; start = time.time().",tool:"Multi-line equations with align: \\begin{align} ... & ... \\\\ ... & ... \\end{align}. Typeset a multi-step algebraic derivation: expand (a+b)² = a² + 2ab + b². Then typeset the sum 1+2+…+n = n(n+1)/2 with two lines of derivation (telescoping or induction). Compile.",tt:"LaTeX"},
+  {w:3,d:"May 31",py:"ATBS Ch. 6 (Strings, pp. 165–200). String methods: upper(), lower(), split(), join(), strip(), find(), replace(), startswith(), endswith(). Write: (1) reverse_string(s). (2) count_vowels(s). (3) is_palindrome(s) (ignoring case and spaces). Test on 'racecar', 'A man a plan a canal Panama'.",tool:"Piecewise functions with cases: \\begin{cases} x & x \\geq 0 \\\\ -x & x < 0 \\end{cases}. Typeset the absolute value function |x| using cases. Also typeset the floor function ⌊x⌋ = \\lfloor x \\rfloor and the ceiling ⌈x⌉ = \\lceil x \\rceil with their definitions. Compile.",tt:"LaTeX"},
+  {w:3,d:"Jun 1",py:"String formatting. f-strings: name = 'Alice'; print(f'Hello, {name}!'). format(): '{:.2f}'.format(3.14159). Write a script that prints the multiplication table for Z/7Z formatted as a neat grid (rows and columns labelled 0–6, entries mod 7). Use f-strings for alignment.",tool:"\\begin{enumerate} and \\begin{itemize}. Typeset a proof by mathematical induction with enumerate: (1) Base case: verify P(0). (2) Inductive hypothesis: assume P(k) for some k ≥ 0. (3) Inductive step: prove P(k+1). Use \\begin{proof} with this enumerated structure inside.",tt:"LaTeX"},
+  {w:3,d:"Jun 2",py:"HTLCS Ch. 8 (Strings). String slicing s[2:5], s[::-1]. Write: (1) is_valid_integer(s) → True if s represents an integer (handle '-' prefix). (2) collatz_as_string(n) → returns the Collatz sequence as a single string '16 → 8 → 4 → 2 → 1'. Test on n = 27.",tool:"Abstract and standard paper template. Typeset the complete structure: \\begin{abstract}…\\end{abstract}, \\section{Introduction}, \\section{Preliminaries}, \\section{Main Result}, \\section{Conclusion}, \\begin{thebibliography}{9} \\bibitem{ref1} … \\end{thebibliography}. Save as template.tex.",tt:"LaTeX"},
+  {w:3,d:"Jun 3",py:"Write is_prime(n) using trial division up to ⌊√n⌋: import math; for i in range(2, int(math.sqrt(n))+1): if n%i==0: return False; return n>1. Test on: primes 2, 3, 5, 7, 11, 97, 101 → True; non-primes 1, 4, 9, 25, 100 → False. Time is_prime(999983).",tool:"First LaTeX exercise: begin typesetting your Math Phase 1 output. Open template.tex. Write: Title 'Divisibility and the Integers', abstract (2 sentences describing the document), Section 1 'Divisibility' with \\begin{definition} for 'a divides b' (a \\mid b).",tt:"LaTeX"},
+  {w:3,d:"Jun 4",py:"Week 3 consolidation. Collect all scripts into week03/. Create math_utils_v1.py containing: factorial, fib, gcd, power, reverse_string, count_vowels, is_palindrome, is_prime. Add a docstring to each. Run them all. This is the beginning of your primary module.",tool:"Week 3 consolidation. Finalize template.tex: it now has preamble with 5 packages, all theorem environments, abstract, 4 sections, and an empty bibliography. Compile clean. Save as the master template — all future LaTeX documents start from this file.",tt:"LaTeX"},
+  // ── Week 4 ──
+  {w:4,d:"Jun 5",py:"Mutual recursion: write is_even_r(n) = True if n==0 else is_odd_r(n-1) and is_odd_r(n) = True if n==0 else is_even_r(n-1), for n ≥ 0. Verify: is_even_r(10)=True, is_odd_r(7)=True, is_even_r(0)=True. Discuss in a comment: what goes wrong for negative n?",tool:"Math Phase 1 LaTeX document (continued). Add to Section 1: \\begin{proposition} If a \\mid b and b \\mid c, then a \\mid c \\end{proposition} with a 2-line proof. Then \\begin{proposition} If a \\mid b and a \\mid c, then a \\mid (b+c) \\end{proposition} with proof. Compile.",tt:"LaTeX"},
+  {w:4,d:"Jun 6",py:"HTLCS Ch. 7 (Iteration). Iterative vs recursive factorial: implement factorial_iter(n) using a for loop. Time both factorial_rec(500) and factorial_iter(500). Write a comment: which is faster and why (Python has no tail-call optimisation; recursion has function-call overhead).",tool:"Math Phase 1 document — Section 2 'The Euclidean Algorithm'. State the theorem: for any a, b ∈ ℤ not both zero, gcd(a,b) exists and gcd(a,b) = gcd(b, a mod b). Begin the proof using the well-ordering principle (the sequence of remainders is strictly decreasing and non-negative). Compile.",tt:"LaTeX"},
+  {w:4,d:"Jun 7",py:"Towers of Hanoi: write hanoi(n, source, dest, aux) that prints each move 'Move disk from A to C'. For n=3, verify it prints exactly 7 moves (2³−1). Write a comment: why does the recursion produce 2ⁿ−1 moves? (The recurrence T(n) = 2T(n−1)+1 solves to 2ⁿ−1.)",tool:"Math Phase 1 document — complete the Euclidean Algorithm proof. Then add Section 3 'The Fundamental Theorem of Arithmetic'. State the FTA: every integer n > 1 has a unique prime factorisation. Begin the existence proof using strong induction. Compile.",tt:"LaTeX"},
+  {w:4,d:"Jun 8",py:"Recursive binary search: write binary_search(lst, target, lo=0, hi=None) that returns the index of target in sorted lst, or -1 if not found. Verify on: [1,3,5,7,9,11], target=7 → index 3; target=4 → -1. Write a comment: why O(log n)? (Each call halves the search space.)",tool:"Math Phase 1 document — complete the FTA proof (uniqueness via prime factorisation; use Euclid's lemma: if p \\mid ab and p is prime, then p \\mid a or p \\mid b). State Euclid's Lemma as a lemma and prove it first. Compile.",tt:"LaTeX"},
+  {w:4,d:"Jun 9",py:"ATBS Ch. 3 wrap-up. Write: (1) dec_to_bin(n) → binary string of n recursively (dec_to_bin(13) = '1101'). (2) digital_root(n) → repeatedly sum digits until single digit (digital_root(9875) = 2 since 9+8+7+5=29, 2+9=11, 1+1=2). Test each.",tool:"Math Phase 1 document — add the Cantor's Theorem section (or Cantor's diagonal argument, if that is what your math roadmap requires). State the theorem: |P(A)| > |A| for any set A. Write the proof by contradiction (assuming a surjection f: A → P(A), define D = {x : x ∉ f(x)}). Compile.",tt:"LaTeX"},
+  {w:4,d:"Jun 10",py:"Week 4 review. Reread your self-assessment from Day 7. Make a new self-assessment: list the 3 Python concepts that still feel uncertain after 4 weeks. For each, write one test script from scratch — no looking at previous code — that demonstrates the concept.",tool:"Polish the Math Phase 1 document. Run: compile twice (to resolve all cross-references), read the PDF as a reader would, fix any typos or formatting issues, verify all theorem numbers are correct, verify the abstract matches the document's content. Deliverable 3 is nearly complete.",tt:"LaTeX"},
+  {w:4,d:"Jun 11",py:"Address gaps from Day 27. Re-read the relevant HTLCS chapter. Rewrite any function you're uncertain about from scratch (no looking at previous code). Then run math_utils_v1.py: every function must work. Fix any bugs. Commit to mental model: functions are the primary unit of abstraction.",tool:"Week 4 consolidation. The Math Phase 1 LaTeX document should now compile clean with zero errors. Print the PDF and review it as if you are a reader. Are the proofs complete? Are all environments correct? Note anything to fix later but do not let incomplete items block you.",tt:"LaTeX"},
+  // ── Week 5 ──
+  {w:5,d:"Jun 12",py:"Read ATBS Ch. 4 (pp. 97–132). Lists: indexing, slicing, append, insert, remove, sort, reverse, index, count. Write: (1) top3(lst) → returns the 3 largest elements. (2) flatten_one(lst) → flattens one level of nesting: [[1,2],[3,4]] → [1,2,3,4]. (3) remove_duplicates(lst) preserving order.",tool:"LaTeX tables: \\begin{tabular}{|c|c|c|} \\hline … \\end{tabular}. Typeset a truth table for the logical connectives p ∧ q, p ∨ q, ¬p, p → q, with T/F values. Use \\hline for row separators. Compile.",tt:"LaTeX"},
+  {w:5,d:"Jun 13",py:"List comprehensions: [x**2 for x in range(10)], [x for x in range(100) if is_prime(x)]. Write: (1) primes_below(n) → list of primes below n using list comprehension + is_prime. (2) List of all (a,b) pairs with 1≤a<b≤5. (3) List of perfect squares below 200.",tool:"Matrix notation: \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}. Typeset: (1) A general 2×2 matrix. (2) The determinant formula \\det(A) = ad - bc. (3) The 2×2 identity matrix. (4) The system Ax = b for a 2×2 A. Compile.",tt:"LaTeX"},
+  {w:5,d:"Jun 14",py:"Nested lists (matrices). Write: (1) mat_mul_2x2(A, B) where A and B are 2×2 matrices as [[a,b],[c,d]]. Verify [[1,2],[3,4]] × [[5,6],[7,8]] = [[19,22],[43,50]]. (2) mat_transpose(A) for any n×m matrix. (3) trace(A) for a square matrix. Test each.",tool:"Display math \\[…\\] vs inline $…$ vs \\begin{equation}. Review 3 previous .tex documents. Identify every place where display math vs inline math should change. Make the corrections. Rule: display math for important, standalone formulas; inline for formulas within sentences. Recompile all.",tt:"LaTeX"},
+  {w:5,d:"Jun 15",py:"Sorting. Built-in sort() and sorted(). Write: (1) Sort [(Alice, 92), (Bob, 85), (Carol, 97)] by score descending using key=lambda x: -x[1]. (2) Sort a list of strings by length using key=len. (3) Implement insertion_sort(lst) from scratch; verify it matches sorted(lst) on 5 random lists.",tool:"BibTeX basics. Create refs.bib with one @book entry: the main math textbook you are using for Phase 1. Add \\bibliographystyle{plain} \\bibliography{refs} to the document. Run pdflatex → bibtex → pdflatex → pdflatex. Verify the citation \\cite{key} appears in the compiled PDF.",tt:"LaTeX"},
+  {w:5,d:"Jun 16",py:"HTLCS Ch. 10 (Lists). Aliasing vs copying. Write: (1) Demo the aliasing bug: a = [1,2,3]; b = a; b.append(4); print(a) → [1,2,3,4]. (2) Fix with import copy; b = copy.copy(a). (3) Deep copy a nested list: a = [[1,2],[3,4]]; b = copy.deepcopy(a); b[0][0] = 99; verify a is unchanged.",tool:"Add 3 more entries to refs.bib: one @article (a math article you have encountered), one @online (official documentation), one @misc (lecture notes). Run the full compile cycle (pdflatex, bibtex, pdflatex, pdflatex) and verify all 4 entries appear in the bibliography.",tt:"LaTeX"},
+  {w:5,d:"Jun 17",py:"List algorithms. Write: (1) linear_search(lst, target) → index or -1. (2) bubble_sort(lst) → sort in place using nested loops. Verify it matches sorted() on 5 random lists. (3) is_sorted(lst) → True if non-decreasing. (4) merge(lst1, lst2) → merges two sorted lists into one sorted list.",tool:"Compile a 3-page LaTeX document containing: title/abstract, 2 theorems with proofs (citing the textbook reference), 1 table, 2 display-mode equations, 4 bibliography entries. This is a rehearsal for the style of document you will produce throughout the 3 years. Save as style_rehearsal.tex.",tt:"LaTeX"},
+  {w:5,d:"Jun 18",py:"Week 5 consolidation. Write a script using lists: (1) Generate the first 50 primes and store them. (2) Compute consecutive differences p_{n+1} − p_n. (3) Find all twin prime pairs (p, p+2) below 200. (4) Print a formatted table of your results. Commit week05/ to your repository.",tool:"Week 5 consolidation. Compile all documents written this week. Verify: zero LaTeX errors across all files, all citations resolve, all theorem cross-references are correct. The BibTeX workflow (pdflatex → bibtex → pdflatex × 2) should now be routine.",tt:"LaTeX"},
+  // ── Week 6 ──
+  {w:6,d:"Jun 19",py:"Read ATBS Ch. 5 (pp. 133–165). Tuples: immutability, packing/unpacking. Write: (1) A function returning (min, max, mean) of a list. (2) Swap two variables: a, b = b, a. (3) Unpack a list of 3-tuples: for (x, y, z) in points: … (4) A list of (prime, twin_prime_partner_or_None) tuples for primes below 50.",tool:"\\newcommand shortcuts. In macros.tex, define: \\newcommand{\\N}{\\mathbb{N}}, \\Z, \\Q, \\R, \\C, \\PP (for P the power set). Use \\input{macros} in the template preamble. Rewrite one existing document using these shortcuts. Compile and verify the shortcuts expand correctly.",tt:"LaTeX"},
+  {w:6,d:"Jun 20",py:"Python set type: set(), frozenset(), union |, intersection &, difference -, symmetric difference ^, subset <=. Write: (1) power_set_as_frozensets(s) → set of frozensets representing all subsets of s. Test on s = {1, 2, 3}: should return 8 subsets. (2) Verify |P({1,2,3})| = 2³ = 8.",tool:"\\DeclareMathOperator: \\DeclareMathOperator{\\lcm}{lcm}, \\DeclareMathOperator{\\ord}{ord}. Add to macros.tex. Typeset: \\gcd(12, 18) = 6, \\lcm(4, 6) = 12, \\ord(3) in \\Z/7\\Z = 6. Verify operators appear in upright Roman type (not italic). Compile.",tt:"LaTeX"},
+  {w:6,d:"Jun 21",py:"Set comprehensions: {x**2 for x in range(10)} — note unordered. Write: (1) Vowels in 'mathematics': {c for c in 'mathematics' if c in 'aeiou'} = {'a','e','i'}. (2) Letters in both 'mathematics' and 'computation'. (3) Primes below 30 that are ≡ 1 (mod 4): {p for p in sieve(30) if p%4==1}.",tool:"TikZ basics. Add \\usepackage{tikz} to preamble. Draw a 'Hello TikZ' diagram: \\begin{tikzpicture} \\node (A) at (0,0) {A}; \\node (B) at (2,0) {B}; \\draw[->] (A) -- (B); \\end{tikzpicture}. Two labelled nodes connected by an arrow. Compile and verify the diagram appears.",tt:"LaTeX"},
+  {w:6,d:"Jun 22",py:"Read ATBS Ch. 5 (Dictionaries). dict operations: keys(), values(), items(), get(default), update(). Write: (1) letter_frequency(s) → dict of letter counts in s. (2) word_count(text) → dict of word counts. (3) invert_dict(d) → swap keys and values (assume values are unique).",tool:"TikZ continued. Extend yesterday's diagram: add a third node C below B, add a dashed arrow from A to C with label \\phi, add a solid arrow from B to C labelled f. Style nodes as circles: \\node[circle, draw] (A) at (0,0) {A}. This is the foundation of commutative diagrams. Compile.",tt:"LaTeX"},
+  {w:6,d:"Jun 23",py:"HTLCS Ch. 11 (Dictionaries). collections.defaultdict and Counter. Write: (1) Use Counter to find the 5 most common letters in 'the fundamental theorem of arithmetic'. (2) Use defaultdict(list) to group words by length: {'math': [3-letter words], …}. (3) most_frequent_word(text) using Counter.",tool:"\\begin{figure}[h] \\centering \\begin{tikzpicture}…\\end{tikzpicture} \\caption{A commutative diagram.} \\label{fig:diagram} \\end{figure}. Wrap your TikZ diagram in a figure environment with caption and label. Reference it in the text with Figure~\\ref{fig:diagram}. Compile.",tt:"LaTeX"},
+  {w:6,d:"Jun 24",py:"Memoized Fibonacci using a dict. Write fib_memo(n, cache={0:0, 1:1}): if n not in cache: cache[n] = fib_memo(n-1,cache) + fib_memo(n-2,cache). Compute fib_memo(50). Time it vs non-memoised fib(30). Comment: memoisation converts exponential time O(2ⁿ) to linear O(n) by caching sub-problems.",tool:"Finalize the standard LaTeX template. It now includes: preamble, \\input{macros}, all theorem environments, figure environment, TikZ, BibTeX. Open template.tex, verify it compiles cleanly from scratch, and save a tagged copy template_v1.0.tex. This is the master template for all future documents.",tt:"LaTeX"},
+  {w:6,d:"Jun 25",py:"Week 6 consolidation. Time complexity comparison: write empirical_timing.py that measures and prints runtimes: list.append() ×10000, set membership test ×10000, dict lookup ×10000, list linear search ×10000 (using time module). Compare to theoretical O(1)/O(n). Report results as formatted output.",tool:"Week 6 consolidation. Compile a 4-page document using the complete template: theorems, figure with TikZ, BibTeX, custom macros (\\N, \\Z, \\gcd, \\lcm). All features active simultaneously. This is the proof that the template is production-ready. Note any errors for next week.",tt:"LaTeX"},
+  // ── Week 7 ──
+  {w:7,d:"Jun 26",py:"Implement gcd_iter(a, b): iterative Euclidean algorithm using while b != 0: a, b = b, a % b. Test on 10 pairs. Verify all match math.gcd(). Also implement gcd_recursive(a, b) and verify both give identical results. Write a comment on which Python prefers (iteration, usually safer for large inputs).",tool:"Install Git. Run git --version. Configure: git config --global user.name 'Your Name' and git config --global user.email 'you@email.com'. Read Git documentation Ch. 1 (https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control) for conceptual overview.",tt:"Git"},
+  {w:7,d:"Jun 27",py:"Extended Euclidean Algorithm: gcd_extended(a, b) → (g, x, y) such that ax + by = g. Implement using the recursive approach. Verify: gcd_extended(35, 15) → (5, 1, -2) since 35(1) + 15(-2) = 5. Also verify gcd_extended(17, 5) gives Bezout coefficients.",tool:"git init cs-phase-01. Inside the repo: git add README.md (create a 3-line README); git commit -m 'Initial commit: empty project structure'. Run git log to see the first commit. Understand: every commit has a SHA hash, author, timestamp, and message.",tt:"Git"},
+  {w:7,d:"Jun 28",py:"Sieve of Eratosthenes: sieve(n) → list of all primes up to n. Implement: create boolean array [True]*（n+1), set [0]=[1]=False, for each prime p mark p², p²+p, … as False. Verify: sieve(30) = [2,3,5,7,11,13,17,19,23,29]. Count primes below 100: should be 25.",tool:"git add all existing Python and LaTeX files to the cs-phase-01 repo. Stage them: git add week01/ week02/ week03/ week04/ week05/ week06/ template.tex macros.tex refs.bib. git commit -m 'Add Weeks 1–6: Python exercises, LaTeX template, BibTeX refs'. Run git log --oneline.",tt:"Git"},
+  {w:7,d:"Jun 29",py:"Sieve analysis. Why O(n log log n)? Write a comment: the inner loop runs n/p times for each prime p; the sum ∑ 1/p over primes p ≤ n diverges like log log n (Mertens' theorem). Compare runtime of sieve(10000) vs [is_prime(k) for k in range(10000)] using time module.",tool:"git diff: make a change to one Python file. Run git diff (unstaged). Run git add then git diff --staged. Understand: diff shows additions (+) in green and deletions (-) in red. Practice reading a diff output. Then commit the change with a specific message.",tt:"Git"},
+  {w:7,d:"Jun 30",py:"power_set(s) using bitmask: for i in range(2**len(s)): subset = [s[j] for j in range(len(s)) if i & (1<<j)]. Test on s=[1,2,3]: returns 8 subsets including []. Also test on s=[]: returns [[]]. Verify |power_set(s)| = 2^|s| for s of sizes 0,1,2,3,4.",tool:"git branch: create branch 'latex-template-v2'. Switch with git checkout latex-template-v2. Make one commit on this branch (add a comment to template.tex). Switch back to main: git checkout main. Merge: git merge latex-template-v2. View the merge with git log --oneline --graph.",tt:"Git"},
+  {w:7,d:"Jul 1",py:"Prime density. Write a script: for each power of 10 from 10² to 10⁶ (using sieve), compute the proportion of primes up to n. Verify the prime number theorem: π(n) ≈ n / ln(n). Print a table: n | π(n) | n/ln(n) | ratio π(n)/(n/ln(n)). The ratio should approach 1.",tool:"git log --oneline --graph. Practice: make 3 small commits today (each adding a distinct change to a different file). Run git log and verify you can read the commit history clearly. Run git show [hash] to see the diff for one specific commit.",tt:"Git"},
+  {w:7,d:"Jul 2",py:"Week 7 consolidation. Assemble math_utils_v2.py: gcd_iter, gcd_extended, sieve, is_prime, power_set, and from earlier: factorial, fib, is_palindrome, digit_sum. Every function must have a docstring. Run all functions. Fix any bugs. This is the growing primary module.",tool:"Week 7 consolidation. Review git log: does every commit message describe what changed? Fix vague messages going forward. Run git status: the repo should be clean (nothing uncommitted). Understand the rule: always commit before moving to a new topic.",tt:"Git"},
+  // ── Week 8 ──
+  {w:8,d:"Jul 3",py:"Type hints and docstrings. Add type hints to every function in math_utils_v2.py: def gcd(a: int, b: int) -> int. Add a Google-style docstring to each: Args:, Returns:, Raises:, Example:. Run python -c 'import math_utils_v2' and verify no import errors.",tool:"Create GitHub account. Create new repository 'cs-phase-01' on GitHub (public). Link local repo: git remote add origin https://github.com/yourname/cs-phase-01.git. Push: git push -u origin main. Verify on GitHub that all files appear online.",tt:"Git"},
+  {w:8,d:"Jul 4",py:"Modular arithmetic helper functions. Write: (1) mod_add(a, b, n) = (a+b) % n. (2) mod_mul(a, b, n) = (a*b) % n. (3) mod_pow(base, exp, mod) using Python's built-in pow(base, exp, mod) first; then implement from scratch using fast exponentiation by repeated squaring. Verify: mod_pow(2, 10, 1000) = 24.",tool:"GitHub push/pull workflow. Clone the repo to a second folder: git clone https://github.com/yourname/cs-phase-01 cs-phase-01-clone. Make a change in the clone, push it. In the original folder, git pull. Verify the change appears. This simulates working on two machines.",tt:"Git"},
+  {w:8,d:"Jul 5",py:"Fast modular exponentiation from scratch. Write mod_exp_fast(base, exp, mod): if exp==0: return 1; if exp%2==0: half=mod_exp_fast(base,exp//2,mod); return (half*half)%mod; else: return (base*mod_exp_fast(base,exp-1,mod))%mod. Verify: mod_exp_fast(3, 100, 7) = ? Also verify mod_exp_fast(2,1000,1000000007).",tool:"Make 5 commits today, each adding a distinct, meaningful change (not trivial whitespace changes). Push all. View the commit history on GitHub web interface. Verify that commit messages are readable by someone who hasn't seen the code — they should be self-explanatory.",tt:"Git"},
+  {w:8,d:"Jul 6",py:"Read HTLCS Ch. 12 (Tuples) and complete exercises 12.1 (anagram checker: two words are anagrams if one is a permutation of the other — compare sorted lists of characters) and 12.2 (list of most frequent words in a text using a list of (count, word) tuples, sorted descending).",tool:"Directory structure. In the GitHub repository, create and commit the three-year folder structure: /mathematics/phase-01-proof-transition/, /mathematics/phase-02-analysis/, /cs/phase-01-foundation/, /cs/phase-02-linear-algebra/, /reading-log/, /portfolio/. Add README.md to each. Push.",tt:"Git"},
+  {w:8,d:"Jul 7",py:"Addition table for Z/nZ: addition_table(n) → an n×n list where entry [i][j] = (i+j) % n. Pretty-print the table for n=5 with row and column headers 0–4. Verify: row 0 is just [0,1,2,3,4]; row 3 is [3,4,0,1,2]. Verify: the table has every element in every row (Latin square property).",tool:"Write README.md for cs/phase-01-foundation/: describe the contents (Python module functions, what math they relate to), how to run the code, and what the deliverables are. Commit and push. A good README allows someone to understand the project without reading the code.",tt:"Git"},
+  {w:8,d:"Jul 8",py:"Multiplication table for Z/nZ: multiplication_table(n) → n×n table of (i*j) % n. Print for n=5. Verify: for prime n, every row except row 0 contains each of {1,2,...,n-1} exactly once (every non-zero element has a multiplicative inverse). Test: does this hold for n=6 (not prime)? Why not?",tool:"git stash. Practice: make a change to a file (but don't stage it). Run git stash. Verify git status shows a clean working directory. Run git stash pop to restore. Understand when to use stash: when you need to temporarily set aside in-progress work to fix something urgent.",tt:"Git"},
+  {w:8,d:"Jul 9",py:"Week 8 consolidation. math_utils_v2.py now includes: all previous functions + mod_add, mod_mul, mod_exp_fast, addition_table, multiplication_table. Run every function. All must pass. Add a test block: if __name__ == '__main__': run all tests. Commit to GitHub.",tool:"Week 8 consolidation. GitHub repo is clean: correct directory structure, README files in all major folders, all Python and LaTeX files committed. Run git status — should show nothing uncommitted. Verify the remote is up to date with git log origin/main.",tt:"Git"},
+  // ── Week 9 ──
+  {w:9,d:"Jul 10",py:"Read HTLCS Ch. 15–17 (Classes intro). Write class Point with __init__(self, x, y), a method distance_to_origin(self) = sqrt(x²+y²), a method __repr__ returning 'Point(x, y)', and a method __eq__ comparing two points. Test: Point(3,4).distance_to_origin() = 5.0.",tool:"Create a Git branch 'modular-arithmetic-class'. All class development this week goes on this branch. This enforces the habit of feature branches. git checkout -b modular-arithmetic-class; verify git branch shows the new branch as active.",tt:"Git"},
+  {w:9,d:"Jul 11",py:"ModularInt class skeleton. class ModularInt: def __init__(self, value, n): assert n > 1; self.value = value % n; self.n = n; def __repr__(self): return f'{self.value} (mod {self.n})'. Test: ModularInt(17, 5).__repr__() = '2 (mod 5)' since 17 ≡ 2 (mod 5). Commit on the feature branch.",tool:"Good commit messages. Read the 7 rules at https://cbea.ms/git-commit/. Practise: rewrite your last 5 commit messages in a text file as you would write them following the rules. Key rules: imperative mood, 50-char limit on subject line, blank line before body if body exists.",tt:"Git"},
+  {w:9,d:"Jul 12",py:"Add __add__ to ModularInt: def __add__(self, other): assert self.n == other.n; return ModularInt(self.value + other.value, self.n). Add __sub__, __neg__. Test: ModularInt(3,5) + ModularInt(4,5) = ModularInt(2,5) since 7≡2(mod 5). ModularInt(1,5) - ModularInt(3,5) = ModularInt(3,5) since -2≡3(mod 5).",tool:"git tag. Create an annotated tag: git tag -a 'week-09-checkpoint' -m 'Week 9: ModularInt class in progress'. Push tags: git push origin --tags. View tags on GitHub. This practice prepares for the final 'portfolio-v1' tag in Year 3.",tt:"Git"},
+  {w:9,d:"Jul 13",py:"Add __mul__ and __eq__ to ModularInt. Test: ModularInt(2,7) * ModularInt(4,7) = ModularInt(1,7) since 8≡1(mod 7). ModularInt(3,5) == ModularInt(8,5) should be True since 8≡3(mod 5). ModularInt(3,5) == ModularInt(3,7) should raise AssertionError or return False.",tool:"GitHub pull requests. Even working solo, practice the PR workflow: push the modular-arithmetic-class branch (git push -u origin modular-arithmetic-class). On GitHub, create a pull request from modular-arithmetic-class → main. Review the diff. Merge it. Pull the merged main locally.",tt:"Git"},
+  {w:9,d:"Jul 14",py:"Add ModularInt.inverse(self): returns the multiplicative inverse using gcd_extended. If gcd(self.value, self.n) ≠ 1, raise ValueError('not invertible'). Test: ModularInt(3,7).inverse() = ModularInt(5,7) since 3×5=15≡1(mod 7). ModularInt(2,6).inverse() should raise ValueError.",tool:".gitignore. Create .gitignore in the root of the repository. Add: *.pyc, __pycache__/, *.aux, *.log, *.pdf, *.synctex.gz, .DS_Store. Commit. Verify: compile a LaTeX document, then run git status — the .aux and .log files should not appear as untracked.",tt:"Git"},
+  {w:9,d:"Jul 15",py:"Add ModularInt.order(self): the multiplicative order of value mod n — the smallest k > 0 such that value^k ≡ 1 (mod n), or None if value is not a unit. Test: ModularInt(3,7).order() = 6 (since 3⁶≡1 mod 7). ModularInt(2,8).order() = None (2 is not a unit mod 8).",tool:"GitHub repository inspection. View your repository from an incognito browser window (not logged in). Is it clear what the project is about? Can a reader understand the structure? Add or improve any README that is unclear. This perspective is how a supervisor will first see your work.",tt:"Git"},
+  {w:9,d:"Jul 16",py:"Week 9 consolidation. ModularInt class is complete: __init__, __repr__, __add__, __sub__, __neg__, __mul__, __eq__, inverse, order. Create test_modular.py: test each method on at least 5 inputs. Commit module and tests separately with distinct commit messages.",tool:"Week 9 consolidation. Merge modular-arithmetic-class branch (if not done). Run git log --oneline: history should be clean and readable. All Python and LaTeX files are pushed. git status shows clean working directory. Tag: git tag 'modular-class-complete'.",tt:"Git"},
+  // ── Week 10 ──
+  {w:10,d:"Jul 17",py:"Empirical time complexity. Write timing.py using time.perf_counter(). Measure: (1) list append() × 10000. (2) set membership test x in s × 10000 (s = set of 10000 ints). (3) dict lookup d[k] × 10000. (4) list linear search × 10000 (lst of 10000 ints, target=9999). Print as a formatted table.",tool:"Repository audit. Review your entire GitHub repository from the perspective of an outside reader. For every file: is the name descriptive? Is the README accurate? Are all commit messages specific? Fix any vague messages by updating PROGRESS.md to note what was done. Push fixes.",tt:"Git"},
+  {w:10,d:"Jul 18",py:"HTLCS Ch. 10 exercises. Complete: (1) Exercise 10.7 — anagram detection: two words are anagrams iff sorted(word1) == sorted(word2). Find all anagram pairs in a list of 10 words. (2) Exercise 10.9 — remove_duplicates_preserve_order(lst) using a seen set and output list.",tool:"Git operations without documentation. Practice the full workflow from memory: (1) create a file. (2) git add. (3) git commit -m '...'. (4) git push. (5) make a change. (6) git commit again. (7) git push. Time yourself — this should take under 3 minutes. Repeat until fluent.",tt:"Git"},
+  {w:10,d:"Jul 19",py:"Stack and Queue classes. class Stack: push(x), pop() → raises IndexError if empty, peek() → returns top without removing, is_empty() → bool, __len__. class Queue: enqueue(x), dequeue() → raises IndexError if empty, is_empty() → bool, __len__. Implement both using Python lists. Test each with 10 operations.",tool:"Add PROGRESS.md to the reading-log/ directory. Document what you have read so far in Math Phases 1 and 2: list each chapter or section with a one-line summary (e.g. 'HTLCS Ch. 5 — conditionals and recursion; understood base cases and recursive trace'). Commit and push.",tt:"Git"},
+  {w:10,d:"Jul 20",py:"Balanced parentheses checker using Stack. Write is_balanced(s): iterate over each character; push '(' onto stack; when ')' is found, if stack is empty return False else pop; at end return True iff stack is empty. Test: is_balanced('(()())') = True, is_balanced('(()')=False, is_balanced(')(')=False.",tool:"git diff --staged. Practice staging changes and reviewing the diff before committing. Make 3 distinct edits to 3 files. Stage all three (git add -p for granular staging). Review git diff --staged. Commit only if you're satisfied. Build this as a habit — review before you commit.",tt:"Git"},
+  {w:10,d:"Jul 21",py:"Iterative power set using a growing list. power_set_iterative(s): start with result = [[]]; for each element e in s, double the list by adding e to every existing subset. Verify it matches the bitmask power_set on s=[1,2,3,4]: both should return 16 subsets. Time both on s of size 18 (2^18 = 262144 subsets).",tool:"Git recovery drill. In a test file, make 3 commits. Then recover the version from 2 commits ago: git checkout [hash] -- testfile.py. Verify the content is as expected. Restore current version: git checkout HEAD -- testfile.py. Practice this without looking at documentation.",tt:"Git"},
+  {w:10,d:"Jul 22",py:"C(n,k) by three methods. (1) Formula: math.factorial(n) // (math.factorial(k)*math.factorial(n-k)). (2) Pascal's triangle: build a 2D list; C[i][j] = C[i-1][j-1] + C[i-1][j]. (3) Recursive: C(n,k) = C(n-1,k-1) + C(n-1,k) with @lru_cache. Verify all three agree for n=0..8, k=0..n.",tool:"Write Git workflow reference document. Write a 1-page LaTeX document titled 'Git Workflow for Mathematical Writing' describing: the commit cycle for LaTeX documents, branch naming conventions, and when to tag. Compile and commit to the reading-log/ folder.",tt:"LaTeX"},
+  {w:10,d:"Jul 23",py:"Week 10 consolidation. Your codebase now has: math_utils_v2.py, ModularInt class, Stack class, Queue class, binomial coefficient (3 methods). Run all. Verify all. Commit with message 'Add Stacks, Queues, and C(n,k) implementations'. Push. Write a self-assessment: what is the clearest concept learned so far?",tool:"Week 10 consolidation. GitHub is clean. All Python and LaTeX files are pushed. PROGRESS.md is up to date. All README files are accurate. Tag this checkpoint: git tag -a 'week-10' -m 'Week 10: data structures and Git fluency'. Push tags.",tt:"Git"},
+  // ── Week 11 ──
+  {w:11,d:"Jul 24",py:"Higher-order functions. Write: (1) apply_n_times(f, x, n) → f applied n times to x. apply_n_times(lambda x: x+1, 0, 10) = 10. (2) compose(f, g) → lambda x: f(g(x)). compose(str, lambda x: x**2)(5) = '25'. (3) apply_to_all(f, lst) → [f(x) for x in lst]. Test each on 5 examples.",tool:"Install Zotero from zotero.org. Install the browser connector extension in your browser. Open Zotero. Add your first item manually: your primary math textbook for Phase 1. Fill in: Author, Title, Year, Publisher, Place, Number of Pages. Verify the entry appears in Zotero.",tt:"Zotero"},
+  {w:11,d:"Jul 25",py:"map(), filter(), functools.reduce(). Write using these (not list comprehensions): (1) Squares of 1–10. (2) Even numbers from 1–30. (3) Product of [1,2,3,4,5]. (4) Sum of squares of odd numbers below 20. (5) All strings in ['cat','dog','elephant','rat'] with length > 3. Compare each with the list-comprehension equivalent.",tool:"Zotero: add 4 more references for Math Phase 1. For each book you are using: find it on Google Scholar or the publisher website, import via the browser connector (or add manually). Verify: Author, Title, Year, Publisher fields are all complete. Total: 5 references.",tt:"Zotero"},
+  {w:11,d:"Jul 26",py:"Lambda functions. Write 5 useful lambdas: (1) double = lambda x: 2*x. (2) is_odd = lambda n: n%2==1. (3) first_of = lambda pair: pair[0]. (4) key for sorting [(Alice,92),(Bob,85)] by score desc: key=lambda p: -p[1]. Sort the list. When should you use a named function instead of a lambda? Write a comment explaining.",tool:"Zotero Better BibTeX. Install the Better BibTeX plugin (download from github.com/retorquere/zotero-better-bibtex). In Zotero → Tools → Add-ons, install the .xpi file. Set citation key format to [auth][year]. Export the library as 'Better BibTeX' format to refs.bib. Verify the file contains valid BibTeX.",tt:"Zotero"},
+  {w:11,d:"Jul 27",py:"functools.partial. Write: (1) from functools import partial; double = partial(lambda x,y: x*y, 2); triple = partial(lambda x,y: x*y, 3). (2) make_adder(n) → returns a function that adds n to its argument (use partial or closure). make_adder(5)(3) = 8. (3) make_power(n) → returns x↦xⁿ.",tool:"Zotero: add 'How to Think Like a Computer Scientist' (Downey) and 'Automate the Boring Stuff with Python' (Sweigart) as references. Note these are online books — use @online or @book as appropriate. Export refs.bib and verify new entries appear. Compile a LaTeX document citing them.",tt:"Zotero"},
+  {w:11,d:"Jul 28",py:"Closures. Write: (1) counter() → returns a function that increments a count each time it's called (use a mutable container: count=[0]; def inc(): count[0]+=1; return count[0]; return inc). (2) memoize(f) → returns a memoised version of f using a dict closure. Test memoize on fib.",tool:"arXiv workflow. Go to arxiv.org. Search for 'number theory elementary' or a topic from your Math Phase 1. Find one paper. Click the Zotero browser connector icon — it should auto-import the paper. Verify the BibTeX entry is correct (authors, title, year, arXiv ID). Export updated refs.bib.",tt:"Zotero"},
+  {w:11,d:"Jul 29",py:"Apply memoize to fib. Time: (1) fib(35) without memoization (will be slow). (2) memoize(fib)(35) (fast). (3) Compare memoize with Python's @functools.lru_cache(maxsize=None). Write a comment: memoization converts exponential to linear by caching. What is the space complexity of the cache?",tool:"Zotero collections. Create two collections: 'Math Phase 1' and 'CS Phase 1'. Drag references into the appropriate collection. A reference can be in multiple collections. Organise: all math textbooks in Math Phase 1, all CS resources in CS Phase 1. Export each collection separately to confirm.",tt:"Zotero"},
+  {w:11,d:"Jul 30",py:"Week 11 consolidation. Create higher_order.py demonstrating: apply_n_times, compose, apply_to_all, memoize, make_adder. Add docstrings. Run. Create a second file closures_demo.py demonstrating the counter closure and the memoize closure. Commit both. Push. Write: higher-order functions are the Python analogue of function composition in mathematics.",tool:"Week 11 consolidation. Zotero library now has at least 7 references. All have complete metadata. Better BibTeX is installed. refs.bib exports cleanly. Add all Zotero .bib output to your GitHub repository under /references/refs.bib. Commit and push.",tt:"Zotero"},
+  // ── Week 12 ──
+  {w:12,d:"Jul 31",py:"@functools.lru_cache. Decorate fib with @lru_cache(maxsize=None). Verify fib(100) works. Verify fib.cache_info() shows: hits = 99, misses = 101, current_size = 101. Understand: lru_cache is a production-grade memoize. Clear the cache with fib.cache_clear(). Time fib(200) with and without cache.",tool:"LaTeX bibliography integration. Write a 2-page LaTeX document titled 'Primary References for CS Phase 1' that cites every entry in your Zotero/refs.bib library. Use \\cite{} for each. Run the full compile cycle (pdflatex → bibtex → pdflatex × 2). Verify all citations appear in the bibliography section.",tt:"LaTeX"},
+  {w:12,d:"Aug 1",py:"Bottom-up dynamic programming. Implement fib_dp(n): fib_dp = [0]*(n+1); fib_dp[0]=0; fib_dp[1]=1; for i in range(2,n+1): fib_dp[i]=fib_dp[i-1]+fib_dp[i-2]. Compare with lru_cache version for fib(1000). Note: bottom-up avoids Python recursion limit (default 1000). Set recursion limit with sys.setrecursionlimit.",tool:"BibTeX entry types. Write one manual BibTeX entry for each type: @book, @article, @online, @inproceedings. Add them to refs.bib. Compile LaTeX and verify each appears correctly formatted in the bibliography (different entry types format differently with \\bibliographystyle{plain}).",tt:"LaTeX"},
+  {w:12,d:"Aug 2",py:"Coin change with memoization. min_coins(amount, denominations): find the minimum number of coins summing to amount. Use @lru_cache. Test: min_coins(11, (1,5,6,9)) = 2 (since 5+6=11). min_coins(11, (1,5,6,9)) must equal 2, not 3. Verify: min_coins(0, (1,5)) = 0, min_coins(3, (2,)) = -1 (impossible).",tool:"\\cite{} variants with natbib. Add \\usepackage[round]{natbib} to preamble. Use \\citet{key} (Author, Year) for in-text citation and \\citep{key} (Author, Year) for parenthetical. Rewrite the bibliography document from yesterday using these two variants. Recompile and compare the output formatting.",tt:"LaTeX"},
+  {w:12,d:"Aug 3",py:"Longest Common Subsequence (LCS). Write lcs_length(s1, s2) with @lru_cache: lcs('ABCBDAB', 'BDCAB') = 4. Then write lcs_sequence(s1, s2) that returns the actual subsequence (not just its length) by backtracking the DP table. Verify: one valid LCS of 'ABCBDAB' and 'BDCAB' is 'BCAB'.",tool:"Zotero sync. Set up Zotero cloud sync (free account, 300 MB). Go to Zotero → Edit → Preferences → Sync. Log in. Sync your library. Verify the library appears at zotero.org/yourname. This ensures your 3-year reference library is backed up and accessible from any device.",tt:"Zotero"},
+  {w:12,d:"Aug 4",py:"Catalan numbers with memoization. C(0)=1, C(n)=∑_{i=0}^{n-1} C(i)·C(n-1-i). Implement with @lru_cache. Compute C(0)–C(10). Verify: C(3)=5, C(4)=14, C(5)=42. Comment: Catalan numbers count valid parenthesisations; C(n) also counts the number of binary trees with n+1 leaves.",tool:"\\usepackage{hyperref} with full options. Add to template: colorlinks=true, linkcolor=blue, citecolor=teal, urlcolor=violet. Recompile all existing LaTeX documents. Verify that: cross-references are clickable, citations are clickable, URLs are clickable in the PDF. Fix any documents where this breaks.",tt:"LaTeX"},
+  {w:12,d:"Aug 5",py:"Partition function p(n). p(n) = number of ways to write n as an ordered sum of positive integers (actually this is the composition count 2^{n-1}; for the partition function use the Euler recursion: p(n) = sum over k of (-1)^{k+1} p(n-k*(3k-1)/2) + p(n-k*(3k+1)/2)). Implement p(n) for n=1..15. Verify p(5)=7, p(10)=42.",tool:"Footnotes and margin notes. \\footnote{text} adds a footnote at the bottom of the page. Add 3 footnotes to a document (e.g., attributing a proof, noting a special case, referencing a source). Compile and verify they appear numbered at the bottom of the correct page.",tt:"LaTeX"},
+  {w:12,d:"Aug 6",py:"Week 12 consolidation. Create dynamic_programming.py: lru_cache Fibonacci, coin change, LCS (length and sequence), Catalan numbers, partition function p(n). Every function has a docstring. Run all. Commit with message 'Add dynamic programming module: fib, coin_change, LCS, Catalan, partition'. Push.",tool:"Week 12 consolidation. The Zotero library is synced. The BibTeX workflow is fluent. The LaTeX bibliography document compiles correctly. Add Zotero export file to GitHub repository. Write a BIBLIOGRAPHY_STATUS.md describing the library: how many entries, organized by collection.",tt:"Zotero"},
+  // ── Week 13 ──
+  {w:13,d:"Aug 7",py:"Extend ModularInt. Add: __sub__(self, other) (already done, check it). Add __pow__(self, exp) using Python's pow(self.value, exp, self.n) (built-in handles this efficiently). Add is_unit(self) → bool (returns True iff gcd(self.value, self.n) == 1). Test: ModularInt(3,8).is_unit() = True; ModularInt(2,8).is_unit() = False.",tool:"Zotero audit. Review every entry in the library. For each, verify: (1) Author field is in format 'Last, First'. (2) Year is correct. (3) Title capitalisation is correct. (4) For @book: Publisher and Place are filled. (5) For @article: Journal, Volume, Pages are filled. Fix any incomplete entries. Re-export refs.bib.",tt:"Zotero"},
+  {w:13,d:"Aug 8",py:"Add ModularInt.order(self). order of value mod n = smallest k>0 with value^k ≡ 1 (mod n); return None if not a unit. For prime p, every non-zero element has order dividing p-1 (Fermat). Test: in Z/7Z, ModularInt(3,7).order() = 6 (since 3 is a primitive root mod 7). Verify by computing 3^1,…,3^6 mod 7.",tool:"For each Zotero entry, add an abstract (if available) in the Abstract field. Export refs.bib again. Verify the abstract does not appear in the compiled LaTeX bibliography (by default it doesn't — this is correct). The abstract lives only in Zotero for your own reference.",tt:"Zotero"},
+  {w:13,d:"Aug 9",py:"Add class methods to ModularInt. ZnZ(n) → list of all ModularInt(k,n) for k=0..n-1. units(n) → [x for x in ZnZ(n) if x.is_unit()]. Test: len(units(8)) = 4 (elements {1,3,5,7}); len(units(5)) = 4 (elements {1,2,3,4}); len(units(12)) = 4 (elements {1,5,7,11}). Verify each equals φ(n).",tool:"Write a LaTeX document 'Reference Catalogue: Math Phases 1–2'. Divide into sections: Number Theory, Proof Writing, Real Analysis, Computation. In each section, use \\begin{enumerate} to list the references with one-line annotations (e.g. 'Spivak Calculus — primary text for Phase 2, chapters 1–11'). Compile and push to GitHub.",tt:"LaTeX"},
+  {w:13,d:"Aug 10",py:"C(n,k) final version. Write combinatorics.py with: (1) binom_formula(n,k) using math.factorial. (2) binom_pascal(n,k) using Pascal's triangle. (3) binom_recursive(n,k) with @lru_cache. (4) A verification function: for all 0≤k≤n≤10, assert all three agree. Run the verification — it must pass silently with no assertion errors.",tool:"BibTeX integration test. Take your LaTeX template. Copy it to test_bib.tex. Cite 6 different sources using \\citet{} and \\citep{}. Include at least one @book, one @article, one @online. Run the full compile cycle. Verify the bibliography section at the end contains all 6 entries correctly formatted.",tt:"LaTeX"},
+  {w:13,d:"Aug 11",py:"Fermat's Little Theorem verification. Write fermat_verify(p) that checks: for all a in 1..p-1, mod_exp(a, p-1, p) == 1. Run fermat_verify for all primes p in sieve(50). Every call should return True. Write a comment: this confirms FLT computationally for all primes below 50 — but computational verification is not a proof.",tool:"Add all primary texts from Math Phase 2 to Zotero. Math Phase 2 covers single-variable analysis (sequences, series, continuity, Riemann integral). Add: your analysis textbook, any supplementary texts. Total library should now have 8–10 entries. Export updated refs.bib. Verify clean compile.",tt:"Zotero"},
+  {w:13,d:"Aug 12",py:"Euler's theorem. Write euler_phi(n) → count of integers 1..n coprime to n. Use: euler_phi(n) = n * ∏(1 - 1/p) over prime divisors p of n. Implement using sieve to factorise n. Verify: φ(12)=4, φ(10)=4, φ(7)=6. Then verify Euler's theorem: for gcd(a,n)=1, mod_exp(a, euler_phi(n), n) == 1. Test for n=12, several a.",tool:"arXiv import practice. Find 2 papers on arxiv.org related to your Math Phase 1 content (search 'elementary number theory' or 'primes'). Import both via the browser connector. Verify BibTeX keys are generated correctly by Better BibTeX. Export and cite them in a LaTeX test document. Compile.",tt:"Zotero"},
+  {w:13,d:"Aug 13",py:"Week 13 consolidation. Your repository now has: math_utils_v2.py (gcd, sieve, is_prime, power_set, mod_exp, euler_phi), ModularInt (complete with all methods), combinatorics.py (3 binomial methods + verification), dynamic_programming.py. Run all tests. Commit with message 'Week 13: ModularInt and combinatorics complete'.",tool:"Week 13 consolidation. Zotero library: 8–10 entries, all with complete metadata, synced to cloud. refs.bib exports cleanly. A test LaTeX document citing all entries compiles without BibTeX errors. BIBLIOGRAPHY_STATUS.md is up to date. Push everything.",tt:"Zotero"},
+  // ── Week 14 ──
+  {w:14,d:"Aug 14",py:"Decorators. Write @timer: from functools import wraps; import time; def timer(f): @wraps(f) def wrapper(*args): start=time.perf_counter(); result=f(*args); end=time.perf_counter(); print(f'{f.__name__}: {end-start:.4f}s'); return result; return wrapper. Apply to sieve(1000000) and power_set([1..20]).",tool:"Advanced LaTeX template. Add self-documentation to template.tex: a block of comments at the top explaining every package and environment. Example: % amsmath: equation environments (align, cases, pmatrix) % amsthm: theorem/lemma/proof environments. This is the self-documented master template.",tt:"LaTeX"},
+  {w:14,d:"Aug 15",py:"Write @validate_int: a decorator that raises TypeError if any argument is not an integer, and ValueError if any argument is not positive. Apply to gcd, euler_phi, sieve. Test: gcd(2.5, 3) should raise TypeError. gcd(-1, 5) should raise ValueError. gcd(0, 0) edge case — decide what your implementation does.",tool:"\\input{} vs \\include{}. Learn the difference: \\input{} inserts content directly (can be used anywhere); \\include{} is for chapters (adds \\clearpage, can be used with \\includeonly). Split a long document: main.tex uses \\input{preamble}, \\input{macros}, \\input{chapter1}. Compile main.tex. Verify the full document appears.",tt:"LaTeX"},
+  {w:14,d:"Aug 16",py:"Generators. Write prime_generator() yielding primes one by one using trial division or sieve-of-size-1000 blocks. Use: import itertools; list(itertools.islice(prime_generator(), 10)) = [2,3,5,7,11,13,17,19,23,29]. Also write fibonacci_generator() yielding 0,1,1,2,3,5,… without stopping. Use itertools.takewhile to get all Fibonacci numbers below 10000.",tool:"\\usepackage{listings} for code formatting. In preamble: \\lstset{language=Python, basicstyle=\\ttfamily\\footnotesize, showstringspaces=false}. Add a \\begin{lstlisting} … \\end{lstlisting} block containing your gcd_iter function. Compile and verify Python code appears monospaced with basic formatting.",tt:"LaTeX"},
+  {w:14,d:"Aug 17",py:"Write collatz_generator(n) that yields the Collatz sequence starting at n (stopping at 1). Use: list(collatz_generator(27)) to verify it reaches 1 after 111 steps. Write: longest_collatz_start(limit) → the starting number below limit with the longest Collatz sequence. Verify: for limit=100, the answer is 97.",tool:"Add a listings block to the Math Phase 1 document. After the proof of the Euclidean Algorithm, add an appendix section '\\appendix \\section{Python Implementation}' containing the lstlisting-formatted gcd_iter function. Add \\label and \\ref so the appendix is referenced from the main text. Compile.",tt:"LaTeX"},
+  {w:14,d:"Aug 18",py:"itertools module. Study: count(), cycle(), chain(), combinations(range(5),2), permutations(range(3),2). Write: (1) All 2-element combinations of {1,2,3,4,5} using combinations. (2) All permutations of {1,2,3}. (3) verify: len(list(combinations(range(5),2))) = C(5,2) = 10. Compare combinations output with your power_set.",tool:"LaTeX quality audit. Compile every .tex document you have written. Read each PDF carefully. Fix: overfull \\hbox warnings (text overflowing margins), missing periods after theorem/proof endings, inconsistent spacing between paragraphs. The documents should be clean enough to show to a supervisor.",tt:"LaTeX"},
+  {w:14,d:"Aug 19",py:"Even and odd permutations. Write perm_sign(perm): perm is a list representing a permutation of [0..n-1]. Count inversions (pairs i<j with perm[i]>perm[j]). A permutation is even iff the inversion count is even. Verify: of the 6 permutations of [0,1,2], exactly 3 are even ([0,1,2], [1,2,0], [2,0,1]).",tool:"GitHub repository inspection from outside. Open an incognito browser. Visit your GitHub repo. Check: (1) The repository description is set. (2) All README files are accurate. (3) No .aux, .log, .pdf files are tracked. (4) The .gitignore is working. Fix any issues. Push fixes.",tt:"Git"},
+  {w:14,d:"Aug 20",py:"Week 14 consolidation. You now have: decorators (@timer, @validate_int), generators (prime_generator, fibonacci_generator, collatz_generator), itertools usage. Create advanced_python.py collecting all demonstrations. Add docstrings. Run. Commit with message 'Add Week 14: decorators, generators, itertools'. Push.",tool:"Week 14 consolidation. LaTeX template is fully self-documented. Listings package works. All documents compile clean. Zotero library is complete. Everything is pushed. Write WEEK14_STATUS.md: a checklist confirming which deliverables are complete and which are in progress.",tt:"LaTeX"},
+  // ── Week 15 ──
+  {w:15,d:"Aug 21",py:"Extend combinatorics.py. Add: (1) multinomial(n, ks) = n! / (k1!·k2!·…·km!) where ks is a list summing to n. Test: multinomial(4,[2,1,1]) = 12. (2) catalan_direct(n) = C(2n,n)/(n+1). Verify catalan_direct agrees with the recursive Catalan for n=0..8. (3) stirling2(n,k) = number of ways to partition n elements into k non-empty subsets. Test stirling2(4,2)=7.",tool:"Finalize Math Phase 1 LaTeX document. Ensure: (1) Abstract is complete (2 sentences). (2) All theorems are numbered. (3) All proofs end with \\qed. (4) Appendix with Python implementation is included. (5) Bibliography lists all Phase 1 primary references. (6) Zero LaTeX errors. This completes Deliverable 3.",tt:"LaTeX"},
+  {w:15,d:"Aug 22",py:"Day 100 milestone! Write number_theory.py as a comprehensive module: gcd, lcm (lcm(a,b)=a*b//gcd(a,b)), is_prime, sieve, euler_phi, mod_exp, is_perfect (n=sum of proper divisors), is_abundant (sum of proper divisors > n). Test: perfect numbers below 10000 are {6, 28, 496, 8128}. abundant numbers below 50: {12,18,20,24,…}.",tool:"Day 100 milestone! Push the completed Math Phase 1 LaTeX document to GitHub. Run: git tag -a 'phase1-math-doc-v1' -m 'Math Phase 1 document complete: FTA, Cantor, Euclidean Algorithm'. Push the tag. Update PROGRESS.md: 'Day 100: Math Phase 1 document completed and tagged'. Push.",tt:"Git"},
+  {w:15,d:"Aug 23",py:"Perfect numbers and Mersenne primes. Verify: every even perfect number has the form 2^{p-1}(2^p−1) where 2^p−1 is a Mersenne prime. Check: 6=2^1·3, 28=2^2·7, 496=2^4·31, 8128=2^6·127. Are 3, 7, 31, 127 prime? Use is_prime. Write a function mersenne_perfect(p) → 2^{p-1}*(2^p−1) if 2^p−1 is prime, else None.",tool:"LaTeX \\appendix. Add an appendix to the Phase 1 document: '\\appendix \\section{Python Code Listings}'. Include formatted lstlisting blocks for: gcd_iter, sieve, euler_phi. Cross-reference from the text: 'See Appendix~\\ref{app:code} for the Python implementation.' Recompile and verify. Push.",tt:"LaTeX"},
+  {w:15,d:"Aug 24",py:"Write a script: generate all primes up to 10000 using sieve. Find all twin prime pairs (p, p+2). Count them. Plot a running count: for each n from 2 to 10000, how many twin prime pairs have both members ≤ n? Print every 1000 steps. Observe: does the count grow roughly like n/(ln n)²?",tool:"CHANGELOG.md. Write a changelog for your repository: Week 1 — installed LaTeX, compiled first document; Week 2 — theorem environments; … Week 14 — decorators and generators in Python. Organise by week. Commit as CHANGELOG.md in the root. This documents the project history for external readers.",tt:"Git"},
+  {w:15,d:"Aug 25",py:"Quadratic residues. Write quad_residues(p) for prime p: returns {(x*x)%p for x in range(1,p)}. Verify: for p=7, quad_residues(7) = {1, 2, 4} (3 elements = (7-1)/2). For p=11, quad_residues(11) = {1, 3, 4, 5, 9} (5 elements). Verify: the number of quadratic residues mod p is always (p-1)/2 for odd prime p.",tool:"Public repository review. Go to github.com/yourname/cs-phase-01 in incognito. Set the repository description and add topics/tags: 'mathematics', 'python', 'latex', 'number-theory'. Verify the repository looks professional to an outside viewer. A supervisor may look at this.",tt:"Git"},
+  {w:15,d:"Aug 26",py:"Chinese Remainder Theorem. Implement crt(residues, moduli): given r_i and m_i (pairwise coprime), find x with x ≡ r_i (mod m_i) using the formula x = ∑ r_i·M_i·y_i mod M where M=∏m_i, M_i=M/m_i, y_i=M_i⁻¹ mod m_i. Test: x≡2(mod 3), x≡3(mod 5), x≡2(mod 7) → x=23.",tool:"LaTeX Phase 2 preview. Create analysis_notes.tex for Math Phase 2. Write: title 'Sequences, Series, and Continuity', abstract, Section 1 'Sequences' with Definition (sequence as a function ℕ→ℝ) and Theorem (if a_n→L and a_n→M then L=M, i.e. limits are unique). Compile.",tt:"LaTeX"},
+  {w:15,d:"Aug 27",py:"Week 15 consolidation. number_theory.py and combinatorics.py are complete and tested. Run all functions. Commit with message 'Complete number_theory.py and combinatorics.py modules'. Push. Write a 10-line self-assessment in WEEK15_SELFASSESSMENT.md: what are the 3 strongest and 3 weakest concepts so far?",tool:"Week 15 consolidation. Phase 1 Math document is complete and tagged. Math Phase 2 document has begun. Both compile clean. All Zotero references exported and pushed. Everything on GitHub is organised. No stray files, no vague commit messages.",tt:"LaTeX"},
+  // ── Week 16 ──
+  {w:16,d:"Aug 28",py:"Assemble Deliverable 1 (Phase 1 Python module). Create cs_phase1_module.py that imports and re-exports (with clean docstrings): gcd (Euclidean), sieve, is_prime, power_set, ModularInt class, mod_exp, euler_phi, binom (all 3 methods), crt. This is the official Phase 1 Python deliverable.",tool:"Create LaTeX template repository on GitHub. Create a separate repo named 'latex-math-template'. Add: template.tex, macros.tex, refs.bib (empty), a README.md explaining every environment and package, and example files. This is Deliverable 2. Push all files to the new repo.",tt:"LaTeX"},
+  {w:16,d:"Aug 29",py:"Add type hints to every function in cs_phase1_module.py. Add Google-style docstrings with Args:, Returns:, Raises:, and a one-line Example: section. The example should be runnable. Run python -m doctest cs_phase1_module.py -v to execute the examples and verify they all pass.",tool:"Populate the latex-math-template README. For every environment, write one example: 'Theorem environment: \\begin{theorem}[Euclid]…'. For every package, write one sentence explaining why it is included. The README should let a new user start writing LaTeX immediately. Commit and push.",tt:"LaTeX"},
+  {w:16,d:"Aug 30",py:"Write test suite test_cs_phase1.py. For every function in cs_phase1_module.py, write at least 5 assert tests including edge cases: gcd(0,5)==5, gcd(1,1)==1, power_set([])==[[]], len(power_set([1,2,3,4]))==16, ModularInt(3,5)+ModularInt(4,5)==ModularInt(2,5). Run all asserts. Zero failures.",tool:"Add example files to latex-math-template. Create: example_theorem.tex (all theorem environments with content), example_tikz.tex (commutative diagram), example_bibliography.tex (3 citation styles). Every example must compile to a clean PDF independently. Commit all 3 examples. Push.",tt:"LaTeX"},
+  {w:16,d:"Aug 31",py:"Run all tests in test_cs_phase1.py. Fix any failures. Add tests for: ModularInt.is_unit, ModularInt.order, ModularInt.inverse (including the ValueError case), crt (2 examples), binom (verify all 3 methods agree). Total: at least 40 assert statements across all functions.",tool:"Verification test. Clone the latex-math-template repo to a fresh directory. Open template.tex and compile it without copying any additional files. It must compile clean (no missing package, no missing .bib file, no undefined command). Fix anything that breaks. The template must be self-contained. Push fixes.",tt:"LaTeX"},
+  {w:16,d:"Sep 1",py:"Install mypy: pip install mypy. Run mypy cs_phase1_module.py. Fix all type errors until mypy reports 0 errors. Common issues: Optional types (e.g. order() returns Optional[int]), list vs List in older Python. This enforces type-safety as a mathematical clarity tool.",tool:"Tag the LaTeX template repository. git tag -a 'v1.0' -m 'Phase 1 LaTeX template: all environments working, BibTeX integrated, examples compile'. Push tags. This is the official completion of Deliverable 2. Update PROGRESS.md: 'Deliverable 2 complete: LaTeX template repo tagged v1.0'.",tt:"Git"},
+  {w:16,d:"Sep 2",py:"Write demo_cs_phase1.py: a demonstration script that calls every function with illustrative inputs and prints results with mathematical commentary. Example: print('gcd(48, 18) =', gcd(48, 18), '— Euclidean algorithm confirms Bezout: 48(1)+18(-2)=12... actually gcd=6, check coefficients'). This is the human-readable demonstration of the module.",tool:"Update the main GitHub repo README.md. Add: links to the Python module, the LaTeX template repo, the Math Phase 1 document, and the Zotero export file. Write 2 sentences describing the overall project. Cross-link everything. This is the front door to your work for any reader.",tt:"Git"},
+  {w:16,d:"Sep 3",py:"Week 16 consolidation. Deliverable 1 (cs_phase1_module.py) is functionally complete with type hints, docstrings, and 40+ tests. Deliverable 2 (LaTeX template repo) is tagged v1.0. Perform a checklist review against the Phase 1 deliverables in the roadmap document. Log any gaps in PROGRESS.md.",tool:"Week 16 consolidation. GitHub: 2 repositories (cs-phase-01, latex-math-template) — both clean, documented, tagged. All Python and LaTeX files committed. No stale branches. .gitignore working. Repository looks professional from outside. Push final week-16 state.",tt:"Git"},
+  // ── Week 17 ──
+  {w:17,d:"Sep 4",py:"Review ATBS Ch. 5–6. Complete any exercises you skipped. Focus on any string or dictionary operation that still feels uncertain. Write a new set of 10 problems for yourself — one per concept — and solve each from scratch without looking at previous code.",tool:"Final compile of Math Phase 1 document. Run: pdflatex → bibtex → pdflatex → pdflatex. Read the PDF end-to-end. Check: (1) Zero errors. (2) Zero warnings. (3) All theorem references resolve. (4) All citations appear. (5) Appendix code listings render correctly. (6) Abstract matches document content. Deliverable 3 is complete.",tt:"LaTeX"},
+  {w:17,d:"Sep 5",py:"HTLCS Ch. 15–17 (Classes) — read fully. Add special methods to ModularInt: __str__ returning just '2 (mod 5)', __hash__ returning hash((self.value, self.n)) (needed for sets), __contains__ for ZnZ class (n in ZnZ(7) should check membership). Test all.",tool:"Zotero final audit. Every entry must have: complete author names (Last, First format), correct year, correct title capitalisation, publisher/journal information. Export refs.bib one final time. Compile the 'Primary References' document. Zero BibTeX errors. This completes Deliverable 4.",tt:"Zotero"},
+  {w:17,d:"Sep 6",py:"Polynomial class. class Polynomial: __init__(self, coeffs) where coeffs=[a0,a1,...,an] meaning a0+a1·x+…+an·xⁿ. __call__(self, x) evaluates. __add__(self, other). __mul__(self, other). Test: p = Polynomial([1,2,3]) = 1+2x+3x². p(2) = 1+4+12 = 17. (Polynomial([1,0,-1]) + Polynomial([0,1]))(3) = (1-x²+x)(3) = 1+3-9 = -5.",tool:"PROGRESS.md comprehensive update. Write a complete summary of CS Phase 1: Python concepts mastered (with one example each), LaTeX environments known, Git operations fluent, Zotero setup confirmed, deliverables completed. This is both a record and a self-assessment. Commit and push.",tt:"LaTeX"},
+  {w:17,d:"Sep 7",py:"Extend Polynomial. Add: (1) __repr__ → readable form like '3x^2 + 2x + 1'. (2) derivative() → Polynomial of the formal derivative. d/dx(a0+a1x+…) = a1+2a2x+…. (3) Test: derivative of Polynomial([1,2,3]) = Polynomial([2,6]) i.e. 2+6x. Verify p.derivative()(4) = 2+24 = 26.",tool:"Exit criterion practice #1 — LaTeX speed test. Open a blank file. Write from scratch, without consulting documentation: a theorem (Infinitely many primes), a proof (Euclid's argument), a lemma (Euclid's Lemma), and a bibliography with 1 citation. Compile. Time yourself. Target: under 15 minutes.",tt:"LaTeX"},
+  {w:17,d:"Sep 8",py:"Polynomial GCD. Implement poly_gcd(p, q) using the Euclidean algorithm for polynomials: the remainder of p divided by q (polynomial long division). Write poly_div(p, q) → (quotient, remainder) first. Then poly_gcd(Polynomial([1,0,-1]), Polynomial([1,-1])) should give Polynomial([1,-1]) since (x-1) divides (x²-1).",tool:"Exit criterion practice #2 — Git speed test. From memory, without documentation: (1) Create a new file. (2) Stage it. (3) Commit. (4) Create a branch. (5) Make a change on the branch. (6) Merge back to main. (7) Push. (8) Recover the file from 3 commits ago. Time yourself. Target: under 5 minutes.",tt:"Git"},
+  {w:17,d:"Sep 9",py:"Self-assessment quiz. List 20 Python concepts from Phase 1. For each, write a one-line code example from memory (no looking at files). Then identify the 3 you wrote most slowly or with any uncertainty. Note them in WEEK17_GAPS.md.",tool:"For each gap identified in the Python self-assessment (Day 118), identify the corresponding LaTeX/Git equivalent. If functions were weak, practice writing a LaTeX proof of a function-related theorem. Drill the weakest LaTeX concept for 30 minutes: write 5 different uses of it without documentation.",tt:"LaTeX"},
+  {w:17,d:"Sep 10",py:"Week 17 consolidation. Polynomial class is added to the codebase. All existing functions pass their tests. Run the full test suite test_cs_phase1.py. Count lines of well-documented Python code across all files — aim for 600+. Commit all with message 'Week 17: Polynomial class, exit criterion rehearsals'. Push.",tool:"Week 17 consolidation. Exit criteria status: (1) LaTeX theorem/proof in <15 min — rehearsed ✓. (2) Git workflow from memory — rehearsed ✓. (3) Zotero + BibTeX citation — works ✓. Any criteria not yet met: schedule a specific practice session for Week 18.",tt:"LaTeX"},
+  // ── Week 18 ──
+  {w:18,d:"Sep 11",py:"Problem set — computational number theory. Write scripts verifying: (1) Wilson's Theorem: (p-1)! ≡ -1 (mod p) for all primes p < 30. (2) All n < 100 where φ(n) = n/2 (answer: n = 2^k for k≥1). (3) For p=7,11,13: every a ∈ {1,…,p-1} satisfies aᵖ⁻¹ ≡ 1 (mod p). All three must confirm theorems exactly.",tool:"Final exit criterion test #1. Open a blank LaTeX file. Write: Theorem (unique factorisation), Lemma (primes are irreducible), and their proofs. Add 2 cross-references. Add 1 BibTeX citation. Compile. Time: target under 15 minutes. If over, identify what slowed you down and practise that specifically.",tt:"LaTeX"},
+  {w:18,d:"Sep 12",py:"Problem set (continued). Scripts verifying: (4) Legendre symbol: for prime p and a not divisible by p, (a/p) = a^{(p-1)/2} mod p (result is ±1 mod p). Compute (2/7), (3/7), (5/7). (5) Quadratic reciprocity spot check: for primes p=5, q=13, verify (p/q)(q/p) = (-1)^{(p-1)(q-1)/4}.",tool:"Final exit criterion test #2. Git from memory: create file, stage, commit, branch, edit, merge, push, recover previous version. Repeat without documentation. Time yourself. Under 5 minutes is the goal. If not met, practice the slowest step 3 more times today.",tt:"Git"},
+  {w:18,d:"Sep 13",py:"Read one complete chapter from HTLCS you haven't fully absorbed. Options: Ch. 16 (Classes and functions), Ch. 17 (Classes and methods). Take notes. Write a short program — 20 lines — that uses the concepts from the chapter. The act of writing code from a book you've just read reinforces retention.",tool:"Compile Deliverable 4 final version. Export the complete Zotero library as .bib. Add it to the cs-phase-01 repository under /references/refs_phase1.bib. Write a 1-page LaTeX document 'CS Phase 1 Bibliography' citing all entries. Compile. Zero errors. Commit and push. Tag: git tag 'deliverable-4-complete'.",tt:"Zotero"},
+  {w:18,d:"Sep 14",py:"Address WEEK17_GAPS.md — the 3 weakest Python concepts. For each: write a standalone script from scratch (no looking at previous files) that demonstrates the concept. Run it. It must work. Commit each as 'Review: [concept name]'. This consolidates the gaps before Phase 2.",tool:"LaTeX Cantor's Theorem. If not already done: write a clean LaTeX document for Cantor's Theorem. State: |P(A)| > |A| for any set A. Proof by contradiction: assume surjection f: A → P(A); let D = {x ∈ A : x ∉ f(x)}; D ∈ P(A) so D = f(d) for some d ∈ A; show d ∈ D ↔ d ∉ D. Compile and push. This completes Deliverable 3 if not done.",tt:"LaTeX"},
+  {w:18,d:"Sep 15",py:"Legendre symbol and Jacobi symbol. Write legendre(a, p) = pow(a, (p-1)//2, p) for prime p, returning +1, -1, or 0. Write jacobi(a, n) for odd n using the recursive formula (handle n=1, a=0, a=1, a=2, a=-1, a prime, a composite). Test jacobi(2, 15) = 1 (note: Jacobi ≠ Legendre for composite n).",tool:"Phase 1 exit criterion formal check. Work through the checklist: (1) LaTeX theorem/proof document in <15 min — timed ✓? (2) Commit to GitHub from memory — timed ✓? (3) Recover previous file version from Git — timed ✓? (4) Zotero → BibTeX → LaTeX → compiled PDF — works ✓? Record your answer for each.",tt:"LaTeX"},
+  {w:18,d:"Sep 16",py:"Final polish of cs_phase1_module.py. Read through the entire file. Ensure: (1) Every function has a docstring with Example: that passes doctest. (2) All type hints are correct. (3) mypy reports 0 errors. (4) The module is importable cleanly. Commit with message 'Final: CS Phase 1 Python module — fully documented and typed'.",tool:"Final polish of Deliverable 2 (LaTeX template). Read through the entire template and README. Ensure: (1) Every package is explained. (2) Every environment has a working example. (3) template.tex compiles from scratch with no errors. (4) The README is accurate. Commit: 'Final: latex-math-template ready for Phase 2 use'.",tt:"LaTeX"},
+  {w:18,d:"Sep 17",py:"Week 18 consolidation. All 4 deliverables are in final or near-final state. Run test_cs_phase1.py — zero failures. Run mypy — zero errors. Run python demo_cs_phase1.py — all output correct. Write WEEK18_SELFASSESSMENT.md: a 10-line reflection on CS Phase 1 learning. Commit. Push.",tool:"Week 18 consolidation. Push everything. GitHub has: cs-phase-01 (complete) and latex-math-template (tagged v1.0). Zotero is synced. All exit criteria are met. Write a note in PROGRESS.md: 'Week 18: All Phase 1 deliverables complete. Exit criteria confirmed. Phase 2 begins 1 Oct 2026.'",tt:"LaTeX"},
+  // ── Week 19 ──
+  {w:19,d:"Sep 18",py:"Phase 2 preview: read CS Phase 2 from the roadmap. Understand what NumPy and SymPy provide. Install NumPy: pip install numpy. Run: import numpy as np; a = np.array([1,2,3]); print(a*2, a+a, np.dot(a,a)). Verify outputs: [2,4,6], [2,4,6], 14. NumPy is the primary tool for Phase 2.",tool:"LaTeX: \\begin{bmatrix} for matrices (brackets) vs \\begin{pmatrix} (parentheses) vs \\begin{vmatrix} (vertical bars for determinant). Typeset: a 3×3 matrix A, its determinant |A|, and the system Ax=b where b is a column vector. This previews the Phase 2 linear algebra content.",tt:"LaTeX"},
+  {w:19,d:"Sep 19",py:"Install SymPy: pip install sympy. Run: from sympy import *; x = symbols('x'); expr = x**2 + 2*x + 1; print(factor(expr)); print(expand((x+1)**3)). Verify: factor gives (x+1)², expand gives x³+3x²+3x+1. This is your first SymPy session. SymPy does symbolic algebra — exact, not numerical.",tool:"Git retrospective. Run git log --oneline for your entire repo history. Count the commits. Are all messages specific? Identify the 3 best-written commit messages. Write a note on what makes them good. Going forward, write every commit message to that standard.",tt:"Git"},
+  {w:19,d:"Sep 20",py:"NumPy preview (Phase 2 Weeks 1–4). Read Phase 2 content: arrays, broadcasting, matrix operations. Write a 10-line NumPy script: create a 3×3 matrix, compute its transpose, multiply it by its transpose (A·Aᵀ), compute its determinant with np.linalg.det(), compute its trace. This previews Phase 2 Week 1.",tool:"Phase 2 folder scaffold. In GitHub, create cs/phase-02-linear-algebra/ with README.md describing what Phase 2 will contain (NumPy arrays, Gram-Schmidt, QR decomposition, SymPy symbolic algebra). Commit: 'Scaffold Phase 2 directory structure'. Push.",tt:"Git"},
+  {w:19,d:"Sep 21",py:"Polynomial class extended. Add to Polynomial: compose(self, other) → p(q(x)) as a new Polynomial. Test: if p = Polynomial([0,1]) = x and q = Polynomial([1,0,1]) = 1+x², then p.compose(q) = 1+x² = q. If p = Polynomial([0,0,1]) = x² and q = Polynomial([0,1]) = x, then p.compose(q) = x² (same).",tool:"Study a well-typeset paper from arXiv (one you imported into Zotero). Observe: theorem numbering style, proof formatting, how references are cited (author-year or numeric?), how the bibliography is formatted, how section headings are styled. Write a 10-line note on what you will adopt.",tt:"LaTeX"},
+  {w:19,d:"Sep 22",py:"Comprehensive Python review. For each concept, write a one-liner demonstrating it: variables, if/else, for, while, functions, recursion, list, tuple, set, dict, list comprehension, lambda, map, filter, reduce, class, inheritance (try: class UnitModularInt(ModularInt): pass — a minimal subclass), decorator, generator.",tool:"analysis_notes.tex continued. Add to Math Phase 2 document: (1) Definition of convergence: a_n → L means ∀ε>0, ∃N: n>N ⟹ |a_n - L| < ε. (2) Theorem: if a_n → L and b_n → M then a_n + b_n → L+M. Write the proof (triangle inequality). Compile.",tt:"LaTeX"},
+  {w:19,d:"Sep 23",py:"Revisit the 3 weakest concepts from WEEK17_GAPS.md. For each: write one more script demonstrating mastery. Commit as 'Mastery: [concept name]'. The act of writing from scratch twice — once in Week 17 and once now — confirms that the concept is retained.",tool:"Deliver Deliverable 4 (Zotero) formally. Export the full library, add to GitHub as /references/refs_phase1_final.bib. Write a 1-page LaTeX document citing all entries. Compile. Commit and push with message 'Deliverable 4 complete: Zotero Phase 1-2 library'. Tag: 'deliverable-4-final'.",tt:"Zotero"},
+  {w:19,d:"Sep 24",py:"Week 19 consolidation. All Phase 1 Python content is complete. Phase 2 preview is done. All code is in GitHub. Total Python lines across all files: count them. Run: find . -name '*.py' | xargs wc -l. Aim for 700+ lines of documented code. Commit: 'CS Phase 1 content complete — 139-day foundation'.",tool:"Week 19 consolidation. Write PHASE1_COMPLETE.md: summarise what was accomplished in CS Phase 1 (Python topics, LaTeX capabilities, Git workflow, Zotero library). List all 4 deliverables and their GitHub locations. Commit and push. This document closes Phase 1 formally.",tt:"LaTeX"},
+  // ── Week 20 ──
+  {w:20,d:"Sep 25",py:"Buffer day. Address the single concept that felt weakest throughout Phase 1. Check your self-assessments (Weeks 4, 10, 14, 17) for patterns. Write one final clean script for that concept — the best version you have written. Commit as 'Phase 1 final: mastery of [concept]'.",tool:"Buffer day — LaTeX. Compile all LaTeX documents for the final time. Run LaTeX on every .tex file in the repo. Fix any that have accumulated errors. The repository should have zero broken .tex files at end of Phase 1.",tt:"LaTeX"},
+  {w:20,d:"Sep 26",py:"Write PYTHON_SUMMARY.md: a reference document listing every Python concept covered in Phase 1 with one code example each. Sections: Basics, Control Flow, Functions, Data Structures, Classes, Higher-Order Functions, Generators, Decorators, Dynamic Programming. Commit. This is your Phase 1 Python reference.",tool:"Write TOOLING_SUMMARY.md: list every LaTeX environment (\\begin{theorem}, \\begin{align}, \\begin{lstlisting}, etc.), every Git command used (git init, add, commit, push, pull, branch, merge, log, diff, tag, stash, checkout), and every Zotero feature used. Commit both summaries. Push.",tt:"LaTeX"},
+  {w:20,d:"Sep 27",py:"Final Deliverable 1 review. Open cs_phase1_module.py. Read every line. Verify: (1) All 9 functions/classes present: gcd, sieve, is_prime, power_set, ModularInt, mod_exp, euler_phi, binom, crt. (2) All docstrings present. (3) All type hints present. (4) mypy clean. (5) doctests pass. Commit: 'Final: CS Phase 1 Python module complete'.",tool:"Final repository review. Check: cs-phase-01 has all deliverables. latex-math-template is tagged v1.0. All README files are accurate. .gitignore is working. No .aux, .log, .pdf files tracked. git status is clean. Push: git push --all && git push --tags.",tt:"Git"},
+  {w:20,d:"Sep 28",py:"Read CS Phase 2 plan completely one more time. Understand the exact tasks for Phase 2 Weeks 1–4: NumPy arrays, broadcasting, matrix operations, numerical instability. Write a personal study plan for the first 2 weeks of Phase 2. Commit as PHASE2_PREVIEW_PLAN.md.",tool:"Final LaTeX practice. Open a blank .tex file. Without documentation: write a 1-page document with a theorem, proof, TikZ commutative diagram, and 1 BibTeX citation. Compile. Time yourself. If under 15 minutes: exit criterion confirmed. Commit the file as 'Exit criterion: LaTeX speed test passed'.",tt:"LaTeX"},
+  {w:20,d:"Sep 29",py:"ProjectEuler.net capstone. Solve Problem 3 (largest prime factor of 600851475143) and Problem 10 (sum of all primes below 2 million using sieve). Write clean, documented solutions. Verify: Problem 3 answer = 6857; Problem 10 answer = 142913828922. Commit as 'Phase 1 capstone: ProjectEuler problems 3 and 10'.",tool:"Write a 1-page LaTeX summary of all CS Phase 1 work. Title: 'Computational Foundation: Summary of CS Phase 1'. Sections: Python Topics Covered, Research Tooling Established, Deliverables Completed. Compile and add to GitHub portfolio/ folder. This goes in your mathematical portfolio.",tt:"LaTeX"},
+  {w:20,d:"Sep 30",py:"PHASE 1 COMPLETE. Run test_cs_phase1.py one final time — zero failures. Run mypy — zero errors. Run demo_cs_phase1.py — all output correct. Commit: 'CS Phase 1 complete: 139 days, 208.5 hours, all deliverables committed'. Push. CS Phase 2 begins tomorrow: 1 October 2026.",tool:"PHASE 1 COMPLETE. Tag the repository: git tag -a 'cs-phase1-complete' -m 'CS Phase 1: Foundation complete. 30 Sep 2026.' Push all tags. Write the final entry in PROGRESS.md: '30 Sep 2026 — CS Phase 1 complete. Phase 2 (Computational Linear Algebra) begins 1 Oct 2026.' Push.",tt:"Git"}
+];
+
+const WEEKS = [
+  {label:"Wk 1",  dates:"May 15–21",   days:[0,6]},
+  {label:"Wk 2",  dates:"May 22–28",   days:[7,13]},
+  {label:"Wk 3",  dates:"May 29–Jun 4",days:[14,20]},
+  {label:"Wk 4",  dates:"Jun 5–11",    days:[21,27]},
+  {label:"Wk 5",  dates:"Jun 12–18",   days:[28,34]},
+  {label:"Wk 6",  dates:"Jun 19–25",   days:[35,41]},
+  {label:"Wk 7",  dates:"Jun 26–Jul 2",days:[42,48]},
+  {label:"Wk 8",  dates:"Jul 3–9",     days:[49,55]},
+  {label:"Wk 9",  dates:"Jul 10–16",   days:[56,62]},
+  {label:"Wk 10", dates:"Jul 17–23",   days:[63,69]},
+  {label:"Wk 11", dates:"Jul 24–30",   days:[70,76]},
+  {label:"Wk 12", dates:"Jul 31–Aug 6",days:[77,83]},
+  {label:"Wk 13", dates:"Aug 7–13",    days:[84,90]},
+  {label:"Wk 14", dates:"Aug 14–20",   days:[91,97]},
+  {label:"Wk 15", dates:"Aug 21–27",   days:[98,104]},
+  {label:"Wk 16", dates:"Aug 28–Sep 3",days:[105,111]},
+  {label:"Wk 17", dates:"Sep 4–10",    days:[112,118]},
+  {label:"Wk 18", dates:"Sep 11–17",   days:[119,125]},
+  {label:"Wk 19", dates:"Sep 18–24",   days:[126,132]},
+  {label:"Wk 20", dates:"Sep 25–30",   days:[133,138]},
+];
+
+const DELIVERABLES = [
+  {range:[0,27],   text:"<strong>Focus:</strong> Python basics (ATBS Ch. 1–3) + LaTeX setup and theorem environments. By end of Week 4: template.tex compiles, first theorem/proof document done."},
+  {range:[28,41],  text:"<strong>Focus:</strong> Data structures (lists, tuples, sets, dicts) + BibTeX and TikZ basics. Building the Math Phase 1 LaTeX document."},
+  {range:[42,69],  text:"<strong>Focus:</strong> Core algorithms (gcd, sieve, power set) + Git setup and GitHub. Deliverable 1 core functions taking shape."},
+  {range:[70,83],  text:"<strong>Focus:</strong> Higher-order functions and dynamic programming + Zotero setup and BibTeX integration. Deliverable 4 (Zotero) in progress."},
+  {range:[84,104], text:"<strong>Focus:</strong> Complete ModularInt class and combinatorics module + Zotero finalisation. Deliverable 1 and 4 nearing completion."},
+  {range:[105,125],text:"<strong>Focus:</strong> Assemble and finalise all 4 deliverables. Deliverable 2 (LaTeX template repo) tagged v1.0. Deliverable 3 (Phase 1 LaTeX doc) complete."},
+  {range:[126,138],text:"<strong>Focus:</strong> Polishing, exit criterion rehearsals, Phase 2 preview. Phase 1 closes 30 Sep 2026. Phase 2 begins 1 Oct 2026."},
+];
+
+const TOOL_CONFIG = {
+  LaTeX:  { icon:'📝', cls:'icon-latex', track:'track-latex', label:'LaTeX · T6' },
+  Git:    { icon:'🔀', cls:'icon-git',   track:'track-git',   label:'Git · T6'   },
+  Zotero: { icon:'📚', cls:'icon-zot',   track:'track-zot',   label:'Zotero · T6'},
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+
+let curWeek = 0;
+let curDay  = 0;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+function getDelNote(idx) {
+  for (const d of DELIVERABLES)
+    if (idx >= d.range[0] && idx <= d.range[1]) return d.text;
+  return '';
+}
+
+function getToolConfig(tt) {
+  return TOOL_CONFIG[tt] || TOOL_CONFIG['LaTeX'];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT: find today's day
+// ─────────────────────────────────────────────────────────────────────────────
+
+function initToday() {
+  const today = new Date();
+  const start = new Date('2026-05-15T00:00:00');
+  const end   = new Date('2026-09-30T00:00:00');
+
+  document.getElementById('today-footer').textContent =
+    today.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'long', year:'numeric'});
+
+  if (today < start || today > end) {
+    // Default to day 0 (or last day if past)
+    curDay  = today > end ? 138 : 0;
+  } else {
+    const diff = Math.floor((today - start) / 86400000);
+    curDay = Math.min(Math.max(diff, 0), 138);
+  }
+
+  // Find which week
+  for (let w = 0; w < WEEKS.length; w++) {
+    if (curDay >= WEEKS[w].days[0] && curDay <= WEEKS[w].days[1]) {
+      curWeek = w;
+      break;
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────────────────────
+
+function renderWeekList() {
+  const wl = document.getElementById('week-list');
+  wl.innerHTML = '';
+  WEEKS.forEach((w, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'week-btn' + (i === curWeek ? ' active' : '');
+    btn.innerHTML = `<span>${w.label}</span><span class="wk-num">${w.dates}</span>`;
+    btn.onclick = () => {
+      curWeek = i;
+      curDay  = WEEKS[i].days[0];
+      render();
+    };
+    wl.appendChild(btn);
+  });
+
+  // Scroll active week into view in sidebar
+  const activeBtn = wl.querySelector('.active');
+  if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+}
+
+function renderDayStrip() {
+  const strip = document.getElementById('day-strip');
+  strip.innerHTML = '';
+  const w = WEEKS[curWeek];
+  const DAY_NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const todayIdx  = getTodayIdx();
+
+  for (let i = w.days[0]; i <= w.days[1]; i++) {
+    const day = DAYS[i];
+    const btn = document.createElement('button');
+    const isToday   = i === todayIdx;
+    const isActive  = i === curDay;
+    btn.className = 'day-btn' + (isActive ? ' active' : '') + (isToday ? ' today' : '');
+    btn.innerHTML = `
+      <div class="day-name">${DAY_NAMES[i % 7]}</div>
+      <div class="day-date-lbl">${day.d}</div>
+    `;
+    btn.onclick = () => { curDay = i; render(); };
+    strip.appendChild(btn);
+  }
+}
+
+function getTodayIdx() {
+  const today = new Date();
+  const start = new Date('2026-05-15T00:00:00');
+  const diff  = Math.floor((today - start) / 86400000);
+  return (diff >= 0 && diff <= 138) ? diff : -1;
+}
+
+function renderContent() {
+  const day    = DAYS[curDay];
+  const dayNum = curDay + 1;
+  const pct    = (dayNum / 139 * 100);
+
+  // Progress
+  document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+  document.getElementById('progress-label').textContent =
+    `Day ${dayNum} of 139 — ${Math.round(pct)}% of Phase 1`;
+  document.getElementById('progress-pct').textContent = pct.toFixed(1) + '%';
+
+  // Week / day labels
+  document.getElementById('week-label').textContent =
+    `Week ${curWeek + 1} — ${WEEKS[curWeek].dates}, 2026`;
+  document.getElementById('day-global').textContent =
+    `Day ${dayNum} · ${Math.round(dayNum * 1.5 * 10) / 10} hrs logged`;
+
+  // Python card
+  document.getElementById('py-body').innerHTML = day.py;
+
+  // Tool card
+  const tc = getToolConfig(day.tt || 'LaTeX');
+  const toolIcon  = document.getElementById('tool-icon');
+  const toolTrack = document.getElementById('tool-track');
+  const toolBody  = document.getElementById('tool-body');
+  toolIcon.textContent  = tc.icon;
+  toolIcon.className    = 'card-icon ' + tc.cls;
+  toolTrack.textContent = tc.label;
+  toolTrack.className   = 'card-track ' + tc.track;
+  toolBody.innerHTML    = day.tool;
+
+  // Deliverable bar
+  document.getElementById('del-bar').innerHTML = getDelNote(curDay);
+
+  // Deliverable dot highlights based on current focus range
+  const d1 = document.getElementById('d1-dot');
+  const d2 = document.getElementById('d2-dot');
+  const d3 = document.getElementById('d3-dot');
+  const d4 = document.getElementById('d4-dot');
+  d1.className = 'del-dot' + (curDay >= 0   ? ' active' : '');
+  d2.className = 'del-dot' + (curDay >= 70  ? ' active' : '');
+  d3.className = 'del-dot' + (curDay >= 14  ? ' active' : '');
+  d4.className = 'del-dot' + (curDay >= 70  ? ' active' : '');
+}
+
+function render() {
+  renderWeekList();
+  renderDayStrip();
+  renderContent();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────────────────────────
+
+initToday();
+render();
+</script>
+</body>
+</html>

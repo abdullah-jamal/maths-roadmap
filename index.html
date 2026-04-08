@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0d0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Roadmap · 2026–2029</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0e0d0b;
+      --bg2:       #161410;
+      --bg3:       #1d1b17;
+      --border:    rgba(255,255,255,0.07);
+      --border-hi: rgba(255,255,255,0.13);
+      --text:      #e2dbd0;
+      --text-dim:  #8a8070;
+      --text-faint:#4a4540;
+      --gold:      #c9a96e;
+      --gold-dim:  rgba(201,169,110,0.18);
+      --gold-faint:rgba(201,169,110,0.06);
+
+      --math-hue:  #7bb3d4;
+      --math-dim:  rgba(123,179,212,0.14);
+      --math-faint:rgba(123,179,212,0.05);
+
+      --phys-hue:  #a3c4a0;
+      --phys-dim:  rgba(163,196,160,0.14);
+      --phys-faint:rgba(163,196,160,0.05);
+
+      --cs-hue:    #c4a8c0;
+      --cs-dim:    rgba(196,168,192,0.14);
+      --cs-faint:  rgba(196,168,192,0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ── noise grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── header ── */
+    header {
+      position: relative;
+      z-index: 1;
+      padding: 3.5rem 2rem 2.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.9rem;
+      opacity: 0.85;
+    }
+
+    header h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    header h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .header-sub {
+      margin-top: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── timeline bar ── */
+    .timeline-wrap {
+      position: relative;
+      z-index: 1;
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      overflow: hidden;
+    }
+
+    .timeline-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-faint);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .timeline-track {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold) 0%, rgba(201,169,110,0.3) 100%);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .timeline-cursor {
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(201,169,110,0.6);
+    }
+
+    .timeline-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* ── main grid ── */
+    main {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      min-height: calc(100dvh - 160px);
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ── subject column ── */
+    .subject {
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.75rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .subject:last-child { border-right: none; }
+
+    @media (max-width: 900px) {
+      .subject { border-right: none; border-bottom: 1px solid var(--border); }
+      .subject:last-child { border-bottom: none; }
+    }
+
+    /* column header */
+    .col-header {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .col-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+    .math .col-number { color: var(--math-hue); }
+    .phys .col-number { color: var(--phys-hue); }
+    .cs   .col-number { color: var(--cs-hue);   }
+
+    .col-title {
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.3rem;
+    }
+
+    .col-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    /* ── phase cards ── */
+    .phase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+    }
+
+    .phase-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.18s, border-color 0.18s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phase-card:hover {
+      transform: translateX(3px);
+    }
+
+    /* status-based styling */
+    .phase-card.done {
+      background: transparent;
+    }
+    .phase-card.done:hover {
+      background: rgba(255,255,255,0.03);
+      border-color: var(--border);
+    }
+
+    .phase-card.active {
+      border-color: var(--border-hi);
+    }
+    .math  .phase-card.active { background: var(--math-faint); border-color: rgba(123,179,212,0.2); }
+    .phys  .phase-card.active { background: var(--phys-faint); border-color: rgba(163,196,160,0.2); }
+    .cs    .phase-card.active { background: var(--cs-faint);   border-color: rgba(196,168,192,0.2); }
+
+    .phase-card.upcoming {
+      opacity: 0.5;
+    }
+    .phase-card.upcoming:hover { opacity: 0.75; }
+
+    /* active pulse line */
+    .phase-card.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      border-radius: 2px;
+    }
+    .math  .phase-card.active::before { background: var(--math-hue); }
+    .phys  .phase-card.active::before { background: var(--phys-hue); }
+    .cs    .phase-card.active::before { background: var(--cs-hue);   }
+
+    /* phase number bubble */
+    .phase-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 400;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .phase-card.done   .phase-num { border-color: transparent; color: var(--text-faint); }
+    .phase-card.upcoming .phase-num { border-color: var(--border); color: var(--text-faint); }
+
+    .math .phase-card.active .phase-num  { background: var(--math-dim); color: var(--math-hue); border-color: transparent; }
+    .phys .phase-card.active .phase-num  { background: var(--phys-dim); color: var(--phys-hue); border-color: transparent; }
+    .cs   .phase-card.active .phase-num  { background: var(--cs-dim);   color: var(--cs-hue);   border-color: transparent; }
+
+    .phase-info { flex: 1; min-width: 0; }
+
+    .phase-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      margin-bottom: 0.2rem;
+      color: var(--text);
+    }
+
+    .phase-card.upcoming .phase-name,
+    .phase-card.done     .phase-name { color: var(--text-dim); }
+
+    .phase-dates {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 300;
+      color: var(--text-faint);
+      letter-spacing: 0.01em;
+    }
+
+    .phase-card.active .phase-dates { color: var(--text-dim); }
+
+    /* mini progress inside active card */
+    .phase-mini-bar {
+      margin-top: 0.45rem;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .phase-mini-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+    .math .phase-mini-fill { background: var(--math-hue); }
+    .phys .phase-mini-fill { background: var(--phys-hue); }
+    .cs   .phase-mini-fill { background: var(--cs-hue);   }
+
+    /* done checkmark */
+    .phase-check {
+      font-size: 10px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+      margin-top: 5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-faint);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .footer-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-faint);
+    }
+
+    /* ── legend dots in footer ── */
+    .legend {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-faint);
+    }
+
+    .legend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .legend-dot.active   { background: var(--gold); }
+    .legend-dot.upcoming { background: var(--border-hi); }
+    .legend-dot.done     { background: var(--text-faint); }
+
+    /* ── fade-in animation ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .subject { animation: fadeUp 0.5s ease both; }
+    .subject:nth-child(1) { animation-delay: 0.05s; }
+    .subject:nth-child(2) { animation-delay: 0.12s; }
+    .subject:nth-child(3) { animation-delay: 0.19s; }
+
+    header { animation: fadeUp 0.4s ease both; }
+    .timeline-wrap { animation: fadeUp 0.4s 0.08s ease both; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">15 May 2026 — 14 May 2029</div>
+  <h1>Three-Year <em>Independent</em> Study Plan</h1>
+  <p class="header-sub">Mathematics · Physics · Computer Science &nbsp;·&nbsp; Bonn / LMU / TUM</p>
+</header>
+
+<div class="timeline-wrap">
+  <span class="timeline-label">START</span>
+  <div class="timeline-track">
+    <div class="timeline-fill" id="tl-fill">
+      <div class="timeline-cursor"></div>
+    </div>
+  </div>
+  <span class="timeline-label">END</span>
+  <span class="timeline-pct" id="tl-pct">—</span>
+</div>
+
+<main>
+
+  <!-- ══ MATHEMATICS ══ -->
+  <section class="subject math">
+    <div class="col-header">
+      <div class="col-number">I · Mathematics</div>
+      <div class="col-title">Mathematical Spine</div>
+      <div class="col-meta">
+        Thread M + R &nbsp;·&nbsp; 5.5 hrs / day<br>
+        4,748 hrs (Thread M) · 1,096 hrs (Thread R)
+      </div>
+    </div>
+    <div class="phase-list" id="math-phases"></div>
+  </section>
+
+  <!-- ══ PHYSICS ══ -->
+  <section class="subject phys">
+    <div class="col-header">
+      <div class="col-number">II · Physics</div>
+      <div class="col-title">Mathematical Intuition</div>
+      <div class="col-meta">
+        Tertiary track &nbsp;·&nbsp; 1.0 hr / day<br>
+        1,096 hrs total · subordinate to maths
+      </div>
+    </div>
+    <div class="phase-list" id="phys-phases"></div>
+  </section>
+
+  <!-- ══ COMPUTER SCIENCE ══ -->
+  <section class="subject cs">
+    <div class="col-header">
+      <div class="col-number">III · Computer Science</div>
+      <div class="col-title">Computational Support</div>
+      <div class="col-meta">
+        Secondary track &nbsp;·&nbsp; 1.5 hrs / day<br>
+        1,644 hrs total · Python + LaTeX + Git
+      </div>
+    </div>
+    <div class="phase-list" id="cs-phases"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-left">Roadmap v2.0 &nbsp;·&nbsp; Issued 28 March 2026</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot active"></div>active</div>
+    <div class="legend-item"><div class="legend-dot upcoming"></div>upcoming</div>
+    <div class="legend-item"><div class="legend-dot done"></div>complete</div>
+  </div>
+  <div class="footer-right" id="today-label">—</div>
+</footer>
+
+<script>
+// ── data ────────────────────────────────────────────────────────────────────
+
+const PLAN_START = new Date('2026-05-15');
+const PLAN_END   = new Date('2029-05-14');
+
+const mathPhases = [
+  { n:1,  name:'Proof Transition',             start:'2026-05-15', end:'2026-07-14', file:'maths_phase1_daily_planner.html' },
+  { n:2,  name:'Single-Variable Analysis',     start:'2026-07-15', end:'2026-09-30', file:'maths_phase2_daily_planner.html' },
+  { n:3,  name:'Linear Algebra',               start:'2026-10-01', end:'2026-12-15', file:'maths_phase3_daily_planner.html' },
+  { n:4,  name:'Multivariable Calculus',       start:'2026-12-16', end:'2027-02-14', file:'maths_phase4_daily_planner.html' },
+  { n:5,  name:'Real Analysis & Metric Topology', start:'2027-02-15', end:'2027-05-14', file:'maths_phase5_daily_planner.html' },
+  { n:6,  name:'Abstract Algebra',             start:'2027-05-15', end:'2027-08-14', file:'maths_phase6_daily_planner.html' },
+  { n:7,  name:'Probability Theory',           start:'2027-08-15', end:'2027-10-14', file:'maths_phase7_daily_planner.html' },
+  { n:8,  name:'Ordinary Differential Equations', start:'2027-10-15', end:'2027-11-30', file:'maths_phase8_daily_planner.html' },
+  { n:9,  name:'Measure Theory',               start:'2027-12-01', end:'2028-03-15', file:'maths_phase9_daily_planner.html' },
+  { n:10, name:'Complex Analysis',             start:'2028-03-16', end:'2028-05-31', file:'maths_phase10_daily_planner.html' },
+  { n:11, name:'Functional Analysis',          start:'2028-06-01', end:'2028-09-14', file:'maths_phase11_daily_planner.html' },
+  { n:12, name:'Advanced Topics',              start:'2028-09-15', end:'2029-05-14', file:'maths_phase12_daily_planner.html' },
+];
+
+const physPhases = [
+  { n:1, name:'Classical Mechanics — Newtonian',     start:'2026-05-15', end:'2026-12-15', file:'physics_phase1_daily_planner.html' },
+  { n:2, name:'Oscillations & Wave Mechanics',       start:'2026-12-16', end:'2027-05-14', file:'physics_phase2_daily_planner.html' },
+  { n:3, name:'Lagrangian & Hamiltonian Mechanics',  start:'2027-05-15', end:'2027-11-30', file:'physics_phase3_daily_planner.html' },
+  { n:4, name:'Electromagnetism & Fields',           start:'2027-12-01', end:'2028-08-31', file:'physics_phase4_daily_planner.html' },
+  { n:5, name:'Quantum Mechanics',                   start:'2028-09-01', end:'2029-05-14', file:'physics_phase5_daily_planner.html' },
+];
+
+const csPhases = [
+  { n:1, name:'Programming Foundation & Tooling',   start:'2026-05-15', end:'2026-09-30', file:'cs_phase1_daily_planner.html' },
+  { n:2, name:'Scientific Python & Numerical Math', start:'2026-10-01', end:'2027-05-14', file:'cs_phase2_daily_planner.html' },
+  { n:3, name:'Algebra Systems & Proof Assistants', start:'2027-05-15', end:'2027-11-30', file:'cs_phase3_daily_planner.html' },
+  { n:4, name:'Algorithms & Complexity',            start:'2027-12-01', end:'2028-05-31', file:'cs_phase4_daily_planner.html' },
+  { n:5, name:'Symbolic & Numerical Analysis',      start:'2028-06-01', end:'2028-09-14', file:'cs_phase5_daily_planner.html' },
+  { n:6, name:'Research Computation & LaTeX',       start:'2028-09-15', end:'2029-05-14', file:'cs_phase6_daily_planner.html' },
+];
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+function parseDate(s) { return new Date(s + 'T00:00:00'); }
+
+function fmtShort(d) {
+  return d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'2-digit' });
+}
+
+function getStatus(phase, today) {
+  const s = parseDate(phase.start);
+  const e = parseDate(phase.end);
+  if (today > e)   return 'done';
+  if (today >= s)  return 'active';
+  return 'upcoming';
+}
+
+function phasePct(phase, today) {
+  const s = parseDate(phase.start);
+  const e = parseDate(phase.end);
+  const total = e - s;
+  const elapsed = Math.min(today - s, total);
+  return Math.max(0, Math.min(100, (elapsed / total) * 100));
+}
+
+// ── render ───────────────────────────────────────────────────────────────────
+
+function renderPhases(containerId, phases, today) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+
+  phases.forEach(ph => {
+    const status = getStatus(ph, today);
+    const s = parseDate(ph.start);
+    const e = parseDate(ph.end);
+    const pct = status === 'active' ? phasePct(ph, today) : (status === 'done' ? 100 : 0);
+
+    const a = document.createElement('a');
+    a.className = `phase-card ${status}`;
+
+    // link
+    if (ph.file) {
+      a.href = ph.file;
+    } else {
+      a.href = '#';
+      a.addEventListener('click', ev => ev.preventDefault());
+      a.style.cursor = ph.file ? 'pointer' : 'default';
+    }
+
+    const numEl = `<div class="phase-num">${ph.n}</div>`;
+    const infoEl = `
+      <div class="phase-info">
+        <div class="phase-name">${ph.name}</div>
+        <div class="phase-dates">${fmtShort(s)} – ${fmtShort(e)}</div>
+        ${status === 'active' ? `<div class="phase-mini-bar"><div class="phase-mini-fill" style="width:${pct.toFixed(1)}%"></div></div>` : ''}
+      </div>
+    `;
+    const checkEl = status === 'done' ? `<div class="phase-check">✓</div>` : '';
+
+    a.innerHTML = numEl + infoEl + checkEl;
+    wrap.appendChild(a);
+  });
+}
+
+function renderTimeline(today) {
+  const total   = PLAN_END - PLAN_START;
+  const elapsed = today - PLAN_START;
+  const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+  document.getElementById('tl-fill').style.width = pct.toFixed(2) + '%';
+  document.getElementById('tl-pct').textContent  = pct.toFixed(1) + '%';
+}
+
+function renderToday(today) {
+  document.getElementById('today-label').textContent =
+    today.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'long', year:'numeric' });
+}
+
+// ── init ──────────────────────────────────────────────────────────────────────
+
+(function init() {
+  const today = new Date();
+  renderTimeline(today);
+  renderToday(today);
+  renderPhases('math-phases', mathPhases, today);
+  renderPhases('phys-phases', physPhases, today);
+  renderPhases('cs-phases',   csPhases,   today);
+})();
+</script>
+
+</body>
+</html>
