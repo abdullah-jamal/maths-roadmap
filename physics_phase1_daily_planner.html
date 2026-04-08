@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0d0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Physics Phase 1 · Classical Mechanics — Newtonian Framework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:           #0e0d0b;
+      --bg2:          #161410;
+      --bg3:          #1d1b17;
+      --border:       rgba(255,255,255,0.07);
+      --border-hi:    rgba(255,255,255,0.13);
+      --text:         #e2dbd0;
+      --text-dim:     #8a8070;
+      --text-faint:   #4a4540;
+      --gold:         #c9a96e;
+
+      --phys-hue:     #a3c4a0;
+      --phys-dim:     rgba(163,196,160,0.14);
+      --phys-faint:   rgba(163,196,160,0.05);
+      --phys-border:  rgba(163,196,160,0.22);
+
+      --log-hue:      #c4a8a0;
+      --log-dim:      rgba(196,168,160,0.14);
+      --log-faint:    rgba(196,168,160,0.05);
+      --log-border:   rgba(196,168,160,0.22);
+
+      --nolog-hue:    #5a5248;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025; pointer-events: none; z-index: 0;
+    }
+
+    /* ── header ── */
+    header {
+      position: relative; z-index: 1;
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: stretch;
+      min-height: 56px;
+    }
+
+    .back-link {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 300;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-faint); text-decoration: none;
+      border-right: 1px solid var(--border);
+      padding-right: 1.5rem; margin-right: 1.5rem;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--text-dim); }
+    .back-link svg { width: 12px; height: 12px; opacity: 0.6; }
+
+    .header-center {
+      flex: 1; display: flex; align-items: center; gap: 1.25rem;
+      padding: 0.75rem 0;
+    }
+
+    .phase-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 400;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--phys-hue);
+      padding: 3px 9px;
+      border: 1px solid var(--phys-border);
+      border-radius: 20px;
+      background: var(--phys-faint);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 1rem; font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .header-meta {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; font-weight: 300;
+      color: var(--text-faint);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── progress ── */
+    .progress-section {
+      position: relative; z-index: 1;
+      padding: 1rem 2rem 0;
+    }
+
+    .progress-meta {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; color: var(--text-faint);
+    }
+
+    .progress-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; color: var(--phys-hue);
+    }
+
+    .progress-track {
+      height: 2px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--phys-hue) 0%, rgba(163,196,160,0.4) 100%);
+      transition: width 0.3s ease;
+    }
+
+    /* log tracker strip */
+    .log-strip {
+      position: relative; z-index: 1;
+      padding: 0.6rem 2rem 0;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+
+    .log-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--phys-hue);
+      background: var(--phys-faint);
+      border: 1px solid var(--phys-border);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    .log-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+    }
+
+    /* ── main layout ── */
+    .main-wrap {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100dvh - 56px - 44px);
+      border-top: 1px solid var(--border);
+      margin-top: 0.85rem;
+    }
+
+    @media (max-width: 760px) {
+      .main-wrap { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    /* ── sidebar ── */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0;
+      overflow-y: auto;
+      max-height: calc(100dvh - 130px);
+      position: sticky; top: 0;
+    }
+
+    .sidebar-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--text-faint);
+      padding: 0 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .week-list { display: flex; flex-direction: column; gap: 1px; }
+
+    .week-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.55rem 1.25rem;
+      background: transparent; border: none; cursor: pointer;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; font-weight: 300;
+      text-align: left; width: 100%;
+      transition: background 0.12s, color 0.12s;
+      border-left: 2px solid transparent;
+    }
+
+    .week-btn:hover { background: rgba(255,255,255,0.03); color: var(--text); }
+
+    .week-btn.active {
+      color: var(--phys-hue);
+      background: var(--phys-faint);
+      border-left-color: var(--phys-hue);
+    }
+
+    .week-btn .wk-num { font-size: 9px; opacity: 0.6; }
+
+    /* sidebar info blocks */
+    .sidebar-divider {
+      height: 1px; background: var(--border);
+      margin: 1rem 1.25rem;
+    }
+
+    .sidebar-info { padding: 0 1.25rem; }
+
+    .info-row {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      margin-bottom: 0.7rem;
+    }
+
+    .info-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 5px;
+    }
+
+    .info-dot.read  { background: var(--phys-hue); }
+    .info-dot.log   { background: var(--log-hue); }
+    .info-dot.faint { background: var(--text-faint); }
+
+    .info-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 300;
+      color: var(--text-faint); line-height: 1.55;
+    }
+
+    /* ── content ── */
+    .content {
+      padding: 1.5rem 2rem 3rem;
+      min-width: 0;
+    }
+
+    .day-strip-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 0.75rem;
+    }
+
+    .week-label-text {
+      font-size: 1rem; font-weight: 500; letter-spacing: -0.01em;
+    }
+
+    .day-global-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; color: var(--text-faint);
+    }
+
+    /* ── day strip ── */
+    .day-strip {
+      display: flex; gap: 5px; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+
+    .day-btn {
+      flex: 1; min-width: 52px; max-width: 90px;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 8px 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent; cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      position: relative;
+    }
+
+    .day-btn:hover { background: rgba(255,255,255,0.03); }
+
+    .day-btn.active {
+      background: var(--phys-faint);
+      border-color: var(--phys-border);
+    }
+
+    /* log-day marker: small dot at top-right */
+    .day-btn.log-day::after {
+      content: '';
+      position: absolute; top: 5px; right: 5px;
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--log-hue);
+    }
+
+    .day-btn.today .day-name { color: var(--phys-hue); }
+
+    .day-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 400;
+      color: var(--text-dim); margin-bottom: 3px;
+    }
+
+    .day-date-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px; color: var(--text-faint);
+      text-align: center; line-height: 1.2;
+    }
+
+    .day-btn.active .day-name  { color: var(--phys-hue); }
+    .day-btn.active .day-date-lbl { color: var(--text-dim); }
+
+    /* ── task cards ── */
+    .task-cards { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.85rem; }
+
+    .task-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+      background: var(--bg2);
+    }
+
+    /* Log card variant borders */
+    .task-card.log-active {
+      border-color: rgba(196,168,160,0.2);
+      background: var(--log-faint);
+    }
+
+    .task-card.log-inactive {
+      opacity: 0.6;
+    }
+
+    .card-top {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .card-icon {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+
+    .icon-read   { background: rgba(163,196,160,0.12); }
+    .icon-log    { background: rgba(196,168,160,0.12); }
+    .icon-nolog  { background: rgba(90,82,72,0.18); }
+
+    .card-track {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    .track-read  { color: var(--phys-hue); }
+    .track-log   { color: var(--log-hue); }
+    .track-nolog { color: var(--nolog-hue); }
+
+    .card-duration {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+    }
+
+    /* log entry number badge */
+    .log-entry-badge {
+      margin-left: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 400;
+      color: var(--log-hue);
+      background: var(--log-dim);
+      border: 1px solid var(--log-border);
+      border-radius: 20px;
+      padding: 2px 8px;
+    }
+
+    .card-top-right {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .card-body {
+      font-size: 14.5px; line-height: 1.7; color: var(--text);
+    }
+
+    .card-body em { font-style: italic; color: var(--text-dim); }
+    .card-body strong { font-weight: 600; color: var(--text); }
+
+    .no-log-text {
+      font-size: 14px; font-style: italic;
+      color: var(--text-faint); line-height: 1.6;
+    }
+
+    /* ── deliverable bar ── */
+    .deliverable-bar {
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      padding: 0.8rem 1.1rem;
+      background: rgba(201,169,110,0.04);
+      font-size: 13.5px; line-height: 1.7;
+      color: var(--text-dim);
+    }
+
+    .deliverable-bar strong { color: var(--text); font-weight: 500; }
+
+    /* ── footer ── */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 0.9rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .footer-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+    }
+
+    /* ── legend ── */
+    .footer-legend {
+      display: flex; gap: 1.1rem; align-items: center;
+    }
+
+    .legend-item {
+      display: flex; align-items: center; gap: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-faint);
+    }
+
+    .legend-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+    }
+
+    /* ── animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    header         { animation: fadeUp 0.35s ease both; }
+    .progress-section { animation: fadeUp 0.35s 0.05s ease both; }
+    .log-strip     { animation: fadeUp 0.35s 0.08s ease both; }
+    .main-wrap     { animation: fadeUp 0.4s 0.1s ease both; }
+
+    .task-card            { animation: fadeUp 0.25s ease both; }
+    .task-card:nth-child(2) { animation-delay: 0.06s; }
+
+    @media (max-width: 760px) {
+      header { padding: 0 1rem; }
+      .header-meta { display: none; }
+      .content { padding: 1rem; }
+      .progress-section, .log-strip { padding-left: 1rem; padding-right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <path d="M8 2L4 6l4 4"/>
+    </svg>
+    Roadmap
+  </a>
+  <div class="header-center">
+    <div class="phase-badge">Physics · Phase 1</div>
+    <div class="header-title">Classical Mechanics — Newtonian Framework</div>
+    <div class="header-meta">15 May – 14 Aug 2026 &nbsp;·&nbsp; 92 days &nbsp;·&nbsp; 92 hrs &nbsp;·&nbsp; 1.0 hr/day</div>
+  </div>
+</header>
+
+<!-- ── PROGRESS ── -->
+<div class="progress-section">
+  <div class="progress-meta">
+    <span class="progress-label" id="progress-label">Day 1 of 92</span>
+    <span class="progress-pct" id="progress-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- ── LOG TRACKER ── -->
+<div class="log-strip">
+  <span class="log-pill" id="log-pill">Intuition log: 0 of 45 minimum</span>
+  <span class="log-hint">· dot = log entry due &nbsp;· 1 entry ≈ 15 min</span>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main-wrap">
+
+  <!-- sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Weeks</div>
+    <div class="week-list" id="week-list"></div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Structure</div>
+    <div class="sidebar-info">
+      <div class="info-row">
+        <div class="info-dot read"></div>
+        <div class="info-text">Reading — K&amp;K Ch. 1–7<br>~45 min · annotate always</div>
+      </div>
+      <div class="info-row">
+        <div class="info-dot log"></div>
+        <div class="info-text">Intuition log entry<br>~15 min · ≥ 45 total required</div>
+      </div>
+      <div class="info-row">
+        <div class="info-dot faint"></div>
+        <div class="info-text">No log — reading only<br>full hour on text</div>
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Primary Text</div>
+    <div class="sidebar-info">
+      <div class="info-text" style="line-height:1.7">
+        Kleppner &amp; Kolenkow<br>
+        <em style="color:var(--text-dim)">An Introduction to Mechanics</em><br>
+        2nd edition · Ch. 1–7<br><br>
+        Thread P1 &nbsp;·&nbsp; Subordinate to<br>
+        Mathematics Roadmap
+      </div>
+    </div>
+  </aside>
+
+  <!-- content -->
+  <main class="content">
+
+    <div class="day-strip-header">
+      <span class="week-label-text" id="week-label">Week 1 — May 15–21, 2026</span>
+      <span class="day-global-text" id="day-global"></span>
+    </div>
+
+    <div class="day-strip" id="day-strip"></div>
+
+    <div class="task-cards">
+
+      <!-- Reading card -->
+      <div class="task-card">
+        <div class="card-top">
+          <div class="card-icon icon-read">📖</div>
+          <span class="card-track track-read">Reading · K&amp;K</span>
+          <div class="card-top-right">
+            <span class="card-duration">~45 min</span>
+          </div>
+        </div>
+        <div class="card-body" id="read-body">Loading…</div>
+      </div>
+
+      <!-- Log card -->
+      <div class="task-card" id="log-card">
+        <div class="card-top">
+          <div class="card-icon" id="log-icon">✍️</div>
+          <span class="card-track" id="log-track">Intuition Log Entry</span>
+          <div class="card-top-right">
+            <span id="log-entry-badge"></span>
+            <span class="card-duration">~15 min</span>
+          </div>
+        </div>
+        <div class="card-body" id="log-body">Loading…</div>
+      </div>
+
+    </div>
+
+    <div class="deliverable-bar" id="del-bar"></div>
+
+  </main>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-left">Physics Phase 1 &nbsp;·&nbsp; 1.0 hr/day &nbsp;·&nbsp; K&amp;K Ch. 1–7 &nbsp;·&nbsp; Thread P1</div>
+  <div class="footer-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--phys-hue)"></div>reading</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--log-hue)"></div>log entry</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--text-faint)"></div>reading only</div>
+  </div>
+  <div class="footer-right" id="today-footer">—</div>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA — all 92 days verbatim
+// ─────────────────────────────────────────────────────────────────────────────
+
+const DAYS = [
+  // ── Week 1 ──
+  {w:1,d:"May 15",read:"K&K §1.1–1.2 (pp. 1–8). Read the introduction to vectors: position vector <em>r</em>, displacement Δ<em>r</em>, vector addition by the parallelogram rule. Do not skip the geometric interpretations — they matter more than the algebra. Annotate: where does the book implicitly assume ℝ³ is a vector space?",log:false,lt:""},
+  {w:1,d:"May 16",read:"K&K §1.2 continued (pp. 8–16). Magnitude |<em>r</em>|, unit vectors, the standard basis {<em>î</em>, <em>ĵ</em>, <em>k̂</em>}. Every vector is a linear combination of basis vectors. Pause: why are three basis vectors sufficient for all of physical space?",log:true,lt:"<strong>Physics topic:</strong> Vectors in ℝ³ as the arena of classical mechanics.<br><strong>Mathematical structure:</strong> Real vector space (ℝ³, +, ·).<br><strong>Connection:</strong> Vector addition and scalar multiplication satisfy all eight vector space axioms — this is not bookkeeping but the algebraic structure underlying all of Newtonian mechanics. The three-dimensionality of physical space is reflected in the fact that ℝ³ has dimension 3, meaning three linearly independent basis vectors suffice to represent every position."},
+  {w:1,d:"May 17",read:"K&K §1.3 (pp. 16–22). The dot product <em>A</em>·<em>B</em> = |<em>A</em>||<em>B</em>|cos θ. Algebraic properties: commutativity, distributivity. Component form: <em>A</em>·<em>B</em> = A_xB_x + A_yB_y + A_zB_z. Work through the example of finding the angle between two vectors.",log:false,lt:""},
+  {w:1,d:"May 18",read:"K&K §1.4 (pp. 22–30). The cross product <em>A</em>×<em>B</em>. Properties: antisymmetry (<em>A</em>×<em>B</em> = −<em>B</em>×<em>A</em>), magnitude = |<em>A</em>||<em>B</em>|sin θ (area of parallelogram), right-hand rule for direction. Component formula. Check: <em>î</em>×<em>ĵ</em> = <em>k̂</em>, <em>ĵ</em>×<em>k̂</em> = <em>î</em>, <em>k̂</em>×<em>î</em> = <em>ĵ</em>.",log:true,lt:"<strong>Physics topic:</strong> The dot product as a measure of alignment; the cross product as a measure of perpendicularity.<br><strong>Mathematical structure:</strong> The dot product is a symmetric bilinear form (an inner product). The cross product is the prototype of the exterior product <em>a</em>∧<em>b</em>.<br><strong>Connection:</strong> The dot product <em>A</em>·<em>B</em> measures the projection of one vector onto another — it is the inner product on ℝ³. The cross product <em>A</em>×<em>B</em> measures oriented area and is antisymmetric; in differential geometry, this becomes the exterior product, encoding oriented volume elements and differential forms."},
+  {w:1,d:"May 19",read:"K&K §1.5 (pp. 30–36). Decomposing a vector into Cartesian components. The orthonormal basis is special: <em>î</em>·<em>î</em> = 1, <em>î</em>·<em>ĵ</em> = 0. Extracting a component: A_x = <em>A</em>·<em>î</em>. Read the worked example on vector decomposition and verify the arithmetic.",log:false,lt:""},
+  {w:1,d:"May 20",read:"K&K §1.6 (pp. 36–42). Velocity as the time derivative of the position vector: <em>v</em> = d<em>r</em>/dt = lim(Δ<em>r</em>/Δt). The derivative is defined as a limit — the same limit being studied in Math Phase 2. Acceleration: <em>a</em> = d<em>v</em>/dt = d²<em>r</em>/dt². Read slowly; every symbol carries physical meaning.",log:true,lt:"<strong>Physics topic:</strong> Velocity and acceleration as time derivatives of the position vector.<br><strong>Mathematical structure:</strong> The derivative as a linear map; the tangent vector to a curve in ℝ³.<br><strong>Connection:</strong> The physical definition v = lim(Δr/Δt) is precisely the ε-δ definition being formalised in Math Phase 2. The derivative is a linear approximation to the change in position — the best linear map approximating the motion near any instant. Position, velocity, and acceleration form a chain of derivatives: each loses one integration constant, which initial conditions restore."},
+  {w:1,d:"May 21",read:"K&K §1.6 continued (pp. 42–48). The position–velocity–acceleration chain run in reverse: integrating acceleration gives velocity (+ constant v₀); integrating velocity gives position (+ constant x₀). Work through the constant-acceleration example completely. Verify that two integration constants correspond to the two initial conditions.",log:false,lt:""},
+  // ── Week 2 ──
+  {w:2,d:"May 22",read:"K&K §1.7 (pp. 48–54). Velocity in polar coordinates (<em>r</em>, θ). The radial and angular unit vectors <em>r̂</em> and <em>θ̂</em> are <em>not</em> constant — they rotate as the particle moves. Derive: d<em>r̂</em>/dt = (dθ/dt)<em>θ̂</em> and d<em>θ̂</em>/dt = −(dθ/dt)<em>r̂</em>. This is the key calculation of the chapter.",log:true,lt:"<strong>Physics topic:</strong> Polar coordinate basis vectors that change direction as the particle moves.<br><strong>Mathematical structure:</strong> A local (position-dependent) frame rather than a global basis; the tangent bundle.<br><strong>Connection:</strong> In polar coordinates, the basis vectors <em>r̂</em> and <em>θ̂</em> depend on position — they form a local frame. When we differentiate a vector expressed in this frame, we get extra terms from the time-variation of the basis vectors themselves. This is the physical origin of Christoffel symbols in differential geometry: corrections to the derivative that arise because the coordinate frame is curved."},
+  {w:2,d:"May 23",read:"K&K §1.8 (pp. 54–60). Acceleration in polar coordinates: <em>a</em> = (r̈ − rθ̇²)<em>r̂</em> + (rθ̈ + 2ṙθ̇)<em>θ̂</em>. The centripetal term −rθ̇²<em>r̂</em> points inward; the Coriolis-like term 2ṙθ̇<em>θ̂</em> is perpendicular to the radial velocity. Work through the derivation step by step.",log:false,lt:""},
+  {w:2,d:"May 24",read:"K&K §1.8 continued (pp. 60–66). Physical interpretation: for uniform circular motion (ṙ = 0, θ̇ = ω = const.), acceleration reduces to <em>a</em> = −rω²<em>r̂</em> — purely centripetal, pointing toward the centre. Verify: if ω = 2π/T and r = 1 m, what is |<em>a</em>|? Confirm using <em>a</em> = v²/r.",log:true,lt:"<strong>Physics topic:</strong> Centripetal acceleration as a consequence of time-varying basis vectors.<br><strong>Mathematical structure:</strong> Covariant derivative; Christoffel symbols as correction terms.<br><strong>Connection:</strong> The centripetal term −rω²<em>r̂</em> arises not from any physical force but from the curvature of the polar coordinate system. When differentiating <em>r</em> = r<em>r̂</em> twice, the basis vector <em>r̂</em> itself contributes because d<em>r̂</em>/dt ≠ 0. This is the physical origin of the covariant derivative in differential geometry — the standard derivative on a manifold must be corrected for the motion of the frame."},
+  {w:2,d:"May 25",read:"K&K §1.9 (pp. 66–72). Normal and tangential coordinates along a curved path. The tangential direction <em>t̂</em> is along the velocity; the normal direction <em>n̂</em> points toward the centre of curvature. The acceleration decomposes as: <em>a</em> = (dv/dt)<em>t̂</em> + (v²/R)<em>n̂</em>. The second term is the centripetal acceleration.",log:false,lt:""},
+  {w:2,d:"May 26",read:"K&K §1.9 continued (pp. 72–76). Curvature κ = 1/R — a measure of how rapidly the direction of the path changes. For a circle of radius R: κ = 1/R. For a straight line: κ = 0. Read the discussion of how the Frenet frame {<em>t̂</em>, <em>n̂</em>} rotates along the path.",log:true,lt:"<strong>Physics topic:</strong> The Frenet frame — a moving basis tied to the geometry of a curve.<br><strong>Mathematical structure:</strong> Intrinsic geometry of curves; curvature κ = 1/R.<br><strong>Connection:</strong> The normal and tangential directions define a local frame that rotates as the particle moves along its path. The curvature κ measures how rapidly <em>t̂</em> rotates — this is the intrinsic geometry of the curve itself, independent of the coordinate system. In differential geometry, this is studied rigorously as the Frenet–Serret apparatus, and curvature is an intrinsic property of the curve rather than a feature of its embedding."},
+  {w:2,d:"May 27",read:"Review Chapter 1. Reread §1.6–1.9 (velocity, acceleration, polar coordinates, normal/tangential). Pay attention to every place where the concept of a <em>limit</em> is used. List them. How many distinct limits appear in a single chapter of kinematics?",log:false,lt:""},
+  {w:2,d:"May 28",read:"K&K Ch. 1 worked example: projectile motion. A ball launched at angle θ with speed v₀. Decompose into x and y components — they evolve independently. Derive: x(t) = v₀cos(θ)·t, y(t) = v₀sin(θ)·t − ½gt². Find the range. Verify by substitution into Newton's law for each direction.",log:true,lt:"<strong>Physics topic:</strong> Projectile motion as the superposition of two independent 1D motions.<br><strong>Mathematical structure:</strong> Direct sum decomposition; linear independence of orthogonal directions.<br><strong>Connection:</strong> Projectile motion decouples into independent horizontal (zero force) and vertical (constant force) problems because the Cartesian basis vectors <em>î</em> and <em>ĵ</em> are orthogonal and the forces in each direction are independent. Mathematically, the configuration space ℝ² splits as ℝ × ℝ with uncoupled ODEs. Decomposing a problem into independent orthogonal components is the physical origin of the direct sum decomposition — a central technique in linear algebra and functional analysis."},
+  // ── Week 3 ──
+  {w:3,d:"May 29",read:"K&K §2.1–2.2 (pp. 77–86). Newton's First Law: a particle with no net force moves with constant velocity. The concept of an inertial reference frame. Read the discussion of what it means for a frame to be 'inertial' — the circular definition problem. Think about this carefully.",log:false,lt:""},
+  {w:3,d:"May 30",read:"K&K §2.3 (pp. 86–92). Newton's Second Law: <strong>F</strong> = m<strong>a</strong>. This is a vector equation — three scalar ODEs in Cartesian coordinates. In 1D: F(x, dx/dt, t) = m(d²x/dt²). This is a second-order ODE. Initial conditions required: x(0) = x₀, v(0) = v₀.",log:true,lt:"<strong>Physics topic:</strong> Newton's Second Law as a second-order ODE.<br><strong>Mathematical structure:</strong> Second-order ordinary differential equation; initial value problem.<br><strong>Connection:</strong> Newton's Second Law F = ma is not a formula — it is a second-order ODE: m(d²x/dt²) = F(x, ẋ, t). Every mechanics problem is the problem of solving this ODE subject to two initial conditions x(0) = x₀ and v(0) = v₀. The theorem that guarantees a unique solution exists — the Picard–Lindelöf theorem — is the rigorous version of the physical assumption that determinism holds: the same initial state always produces the same future trajectory."},
+  {w:3,d:"May 31",read:"K&K §2.4 (pp. 92–98). Newton's Third Law: every force has an equal and opposite reaction. <em>F</em>₁₂ = −<em>F</em>₂₁. Important: action-reaction pairs act on <em>different</em> objects, not the same one. Work through the horse-and-cart example. Note: why does a horse-cart system accelerate despite Newton's Third Law?",log:false,lt:""},
+  {w:3,d:"Jun 1",read:"K&K §2.5 (pp. 98–106). Solving the ODE with constant force F₀: a = F₀/m (constant) → integrate once: v(t) = v₀ + (F₀/m)t → integrate again: x(t) = x₀ + v₀t + ½(F₀/m)t². Verify these are the kinematic equations. Note: these are derived, not assumed.",log:true,lt:"<strong>Physics topic:</strong> The kinematic equations for constant acceleration derived by integrating the ODE.<br><strong>Mathematical structure:</strong> Integration of a constant; the Fundamental Theorem of Calculus applied twice.<br><strong>Connection:</strong> The kinematic equations v = v₀ + at and x = x₀ + v₀t + ½at² are obtained by integrating dv/dt = a (constant) twice. Each integration introduces one constant of integration — physically, the initial velocity and initial position. Mathematically, this is the Fundamental Theorem of Calculus: antidifferentiation of a constant gives a linear function, and antidifferentiation of a linear function gives a quadratic. The two integration constants are the two parameters of the general solution of a second-order linear ODE."},
+  {w:3,d:"Jun 2",read:"K&K §2.5 continued (pp. 106–114). The free-fall problem: F = −mg (downward), initial velocity v₀ upward. Solve: v(t) = v₀ − gt, y(t) = v₀t − ½gt². Find: time to maximum height (v = 0), maximum height, time to return to origin. Verify by plugging back into the ODE.",log:false,lt:""},
+  {w:3,d:"Jun 3",read:"K&K §2.6 (pp. 114–120). Equations of motion in polar coordinates. For radial motion under a central force F = F(r)<em>r̂</em>: the radial equation is m(r̈ − rθ̇²) = F(r), and the angular equation is m(rθ̈ + 2ṙθ̇) = 0. The angular equation is equivalent to d(mr²θ̇)/dt = 0 — conservation of angular momentum.",log:true,lt:"<strong>Physics topic:</strong> Newton's Second Law in polar coordinates gives the angular momentum conservation law.<br><strong>Mathematical structure:</strong> First integral of an ODE; conserved quantity as a constraint on the trajectory.<br><strong>Connection:</strong> The angular equation m(rθ̈ + 2ṙθ̇) = 0 can be written d/dt(mr²θ̇) = 0, so L = mr²θ̇ is a conserved quantity (first integral of the ODE). This is a general principle: a conserved quantity reduces the order of the ODE by one. The existence of first integrals is the physical motivation for the mathematical study of conservation laws and integrable systems in ODE theory and Hamiltonian mechanics."},
+  {w:3,d:"Jun 4",read:"K&K Ch. 2 review. Reread the three laws and their mathematical formulation. Write in your own words (in the margin or a notebook): what exactly is the ODE being solved in each example? What are the initial conditions? What is the solution space?",log:false,lt:""},
+  // ── Week 4 ──
+  {w:4,d:"Jun 5",read:"K&K §3.1 (pp. 120–128). Normal forces and constrained motion. A block on a table: gravity pulls down, normal force pushes up, net vertical force is zero. The constraint 'stays on the surface' eliminates one degree of freedom. The normal force is whatever is needed to maintain the constraint.",log:true,lt:"<strong>Physics topic:</strong> The normal force as a constraint force enforcing a geometric restriction on the motion.<br><strong>Mathematical structure:</strong> Lagrange multipliers; constraint surfaces reducing degrees of freedom.<br><strong>Connection:</strong> The normal force does no work (it is perpendicular to the motion) but enforces the constraint that the particle stays on the surface. Mathematically, this is a Lagrange multiplier: the constraint 'surface' is a submanifold of configuration space, and the constraint force is the force needed to remain on it. In the Lagrangian formalism (Physics Phase 3), constraints are handled systematically by choosing generalised coordinates that automatically satisfy the constraint."},
+  {w:4,d:"Jun 6",read:"K&K §3.2 (pp. 128–136). Tension in strings and ropes. An Atwood machine: two masses connected by a string over a pulley. Write the ODE for each mass separately: m₁a = m₁g − T, m₂a = T − m₂g (assuming m₂ > m₁ and taking downward for m₂ as positive). The constraint: both have the same acceleration a. Solve for a and T.",log:false,lt:""},
+  {w:4,d:"Jun 7",read:"K&K §3.3 (pp. 136–144). Friction forces: static (f_s ≤ μ_s N) and kinetic (f_k = μ_k N). A block on an inclined plane: decompose gravity into components along and perpendicular to the surface. Find the critical angle where the block begins to slide. Verify by drawing a force diagram.",log:true,lt:"<strong>Physics topic:</strong> Friction as a non-conservative, path-dependent force.<br><strong>Mathematical structure:</strong> Exact vs. non-exact differential forms; path-dependence of line integrals.<br><strong>Connection:</strong> Friction is non-conservative: the work done by friction depends on the path taken, not just the endpoints — ∮F_friction·dr ≠ 0 for a closed loop. Mathematically, the work form F·dr is not an exact differential — there is no function V such that F_friction = −∇V. This is the physical origin of the distinction between closed and exact differential forms in differential geometry (Math Phase 4). Conservative forces correspond to exact differentials; non-conservative forces do not."},
+  {w:4,d:"Jun 8",read:"K&K §3.4 (pp. 144–152). Viscous drag: F = −bv (proportional to velocity, opposes motion). The ODE for falling with drag: m(dv/dt) = mg − bv. This is a first-order linear ODE. Solve by separation: dv/(mg − bv) = dt/m → −(1/b)ln|mg − bv| = t/m + C. Rearrange to get v(t).",log:false,lt:""},
+  {w:4,d:"Jun 9",read:"K&K §3.4 continued (pp. 152–158). Terminal velocity v_∞ = mg/b (when drag force = gravity). Verify: as t → ∞, v(t) → mg/b. The approach is exponential: v(t) = v_∞(1 − e^{−bt/m}). Time constant τ = m/b. What happens to the approach to terminal velocity if b doubles?",log:true,lt:"<strong>Physics topic:</strong> Exponential approach to terminal velocity in viscous drag.<br><strong>Mathematical structure:</strong> Eigenfunction of the differentiation operator; exponential function as solution to linear first-order ODEs.<br><strong>Connection:</strong> The first-order linear ODE m(dv/dt) = mg − bv rearranges to dv/dt = −(b/m)(v − v_∞). This says: the rate of change of (v − v_∞) is proportional to (v − v_∞). The solution is v − v_∞ = Ce^{−bt/m}. The exponential function is the eigenfunction of the derivative operator: d/dt(e^{λt}) = λe^{λt}. Linear ODEs with constant coefficients always have exponential solutions because these are the eigenfunctions of d/dt."},
+  {w:4,d:"Jun 10",read:"K&K §3.5 (pp. 158–166). Hooke's Law: F = −kx (spring force proportional to displacement, opposing it). Newton's Second Law: m(d²x/dt²) = −kx. This is the simple harmonic oscillator (SHO) equation. Rearrange: d²x/dt² = −ω²x where ω = √(k/m). The solution is x(t) = A cos(ωt) + B sin(ωt).",log:false,lt:""},
+  {w:4,d:"Jun 11",read:"K&K §3.5 continued (pp. 166–174). Verify x(t) = A cos(ωt) by substituting into d²x/dt² = −ω²x: dx/dt = −Aω sin(ωt); d²x/dt² = −Aω² cos(ωt) = −ω² · A cos(ωt). ✓. Initial conditions: x(0) = A = x₀, v(0) = Bω = v₀. So B = v₀/ω. Period T = 2π/ω = 2π√(m/k).",log:true,lt:"<strong>Physics topic:</strong> Simple harmonic motion — solution of the ODE d²x/dt² = −ω²x.<br><strong>Mathematical structure:</strong> Eigenvalue equation for the second-derivative operator; 2D solution space.<br><strong>Connection:</strong> The SHO equation d²x/dt² = −ω²x is an eigenvalue equation for the operator d²/dt²: the eigenvalue is −ω² and the eigenfunctions are cos(ωt) and sin(ωt). The general solution A cos(ωt) + B sin(ωt) is a 2D vector space — exactly the right dimension for a second-order ODE (two initial conditions). This eigenvalue structure previews the spectral theorem: self-adjoint operators have real eigenvalues (here −ω² < 0 means oscillatory, not exponential, behavior)."},
+  // ── Week 5 ──
+  {w:5,d:"Jun 12",read:"K&K §3.5 continued (pp. 174–180). Phase and amplitude: write A cos(ωt) + B sin(ωt) = C cos(ωt + φ) where C = √(A²+B²) and tan φ = B/A. Complex exponential: x(t) = Re[Ce^{i(ωt+φ)}]. The complex form is often cleaner — multiplication becomes addition in the exponent.",log:false,lt:""},
+  {w:5,d:"May 13",read:"K&K §3.5 continued (pp. 180–186). Phase space portrait for SHM. Coordinates: (x, v) plane. The trajectory is the ellipse x²/x₀² + v²/(ωx₀)² = 1 (when starting from rest at x = x₀). Sketch the portrait for three different initial conditions. The energy E = ½mv² + ½kx² = ½kx₀² is constant along each ellipse.",log:true,lt:"<strong>Physics topic:</strong> The phase space trajectory of SHM is an ellipse — a level curve of the energy function.<br><strong>Mathematical structure:</strong> Level sets of a conserved function; reduction of a 2D ODE to a 1D curve.<br><strong>Connection:</strong> Energy conservation E = ½mv² + ½kx² = constant confines the trajectory to an ellipse in the (x,v) phase plane. A conservation law reduces a 2D phase space to a 1D curve (the level set). This is the method of first integrals: a conserved quantity E(x,v) = const. is a constraint equation that reduces the dimension of the solution manifold by one — from the full phase plane to a single ellipse."},
+  {w:5,d:"Jun 14",read:"K&K §3.6 (pp. 186–194). Damped SHM: add drag force −bẋ to the spring. The ODE becomes m(d²x/dt²) + b(dx/dt) + kx = 0. Try x = e^{rt} → characteristic equation mr² + br + k = 0. The discriminant Δ = b² − 4mk determines the solution type.",log:false,lt:""},
+  {w:5,d:"Jun 15",read:"K&K §3.6 continued (pp. 194–202). Three cases: (1) Underdamped (Δ < 0): complex roots r = −γ ± iω₁; solution x = Ce^{−γt}cos(ω₁t + φ) — oscillation with exponential decay. (2) Critically damped (Δ = 0): repeated root r = −γ; solution (C₁ + C₂t)e^{−γt}. (3) Overdamped (Δ > 0): two negative real roots; solution C₁e^{r₁t} + C₂e^{r₂t}.",log:true,lt:"<strong>Physics topic:</strong> Three regimes of damped oscillation determined by the discriminant of the characteristic equation.<br><strong>Mathematical structure:</strong> Roots of a quadratic; classification by discriminant; complex eigenvalues → oscillation, real eigenvalues → exponential decay.<br><strong>Connection:</strong> The three damping regimes arise from the three cases of the quadratic formula applied to mr² + br + k = 0. Complex conjugate roots (underdamped) give oscillatory solutions e^{iωt} = cos(ωt) + i sin(ωt). Repeated real roots (critical) give the solution te^{rt} — the extra factor t appears when an eigenvalue has algebraic multiplicity 2. Real distinct roots (overdamped) give sums of exponentials. This is a complete classification of solutions to second-order linear ODEs with constant coefficients."},
+  {w:5,d:"Jun 16",read:"K&K §3.6 continued (pp. 202–208). Driven harmonic oscillator: add a periodic force F₀cos(Ωt). The ODE is m(d²x/dt²) + b(dx/dt) + kx = F₀cos(Ωt). The particular (steady-state) solution has the same frequency Ω as the driving force: x_p = A(Ω)cos(Ωt + φ(Ω)). Find A(Ω).",log:false,lt:""},
+  {w:5,d:"Jun 17",read:"K&K §3.6 continued (pp. 208–214). Resonance: A(Ω) is maximised near Ω ≈ ω₀ = √(k/m). For light damping, the peak is sharp and the amplitude is large. At exact resonance in the undamped case (b = 0): the particular solution grows as t sin(ω₀t) — no steady state. Sketch A(Ω) vs. Ω for three values of b.",log:true,lt:"<strong>Physics topic:</strong> Resonance — maximum response when the driving frequency matches the natural frequency.<br><strong>Mathematical structure:</strong> Eigenvalue of the linear ODE operator; secular term when forcing frequency equals eigenfrequency.<br><strong>Connection:</strong> Resonance occurs when the driving frequency Ω equals an eigenfrequency ω₀ of the undriven system. At exact resonance (no damping), the homogeneous solution and the particular solution have the same form, requiring a factor of t — a secular term. This is the ODE analogue of the phenomenon in linear algebra where you cannot invert a matrix at an eigenvalue: the operator (d²/dt² + ω₀²) is singular when applied to functions of frequency ω₀. The secular term reflects the kernel of the operator."},
+  {w:5,d:"Jun 18",read:"K&K §3.5–3.6 consolidation. Draw by hand: (1) the underdamped solution x(t) with envelope e^{−γt}; (2) the phase portrait spiraling into the origin for the damped case; (3) the resonance curve A(Ω) vs. Ω with a sharp peak at ω₀. These three images encode the entire physics of damped and driven oscillations.",log:true,lt:"<strong>Physics topic:</strong> Superposition principle for linear ODEs — response to a sum of forces is sum of responses.<br><strong>Mathematical structure:</strong> Linearity of the differential operator; Fourier decomposition as its consequence.<br><strong>Connection:</strong> Because the ODE m(d²x/dt²) + bẋ + kx = F(t) is linear in x, the response to F = F₁ + F₂ is the sum of responses to F₁ and F₂ separately. Any periodic force F(t) can be written as a Fourier series — a sum of sinusoids. Linearity then gives the response as the corresponding sum of sinusoidal responses. This is the physical origin of Fourier analysis: the linearity of the ODE makes decomposition into eigenfrequencies the natural language. The mathematical justification is the spectral theorem for the operator d²/dt² on a function space."},
+  // ── Week 6 ──
+  {w:6,d:"Jun 19",read:"K&K §4.1 (pp. 215–222). Work: W = ∫F·dr along a path. For 1D motion with varying force: W = ∫F(x)dx. Work is a scalar (dot product of force and displacement). For constant force over displacement d: W = F·d = Fd cosθ. Units: Joules (= N·m). Compute: work done by gravity on a falling mass m over height h.",log:false,lt:""},
+  {w:6,d:"Jun 20",read:"K&K §4.1 continued + §4.2 (pp. 222–232). The work-energy theorem: W_net = ΔKE = ½mv₂² − ½mv₁². Derivation: integrate F = m(dv/dt) with respect to x using the chain rule: F dx = m(dv/dt)dx = m(dv/dx)(dx/dt)dx = mv dv → ∫F dx = ½mv₂² − ½mv₁². This is the fundamental connection between force, work, and kinetic energy.",log:true,lt:"<strong>Physics topic:</strong> The work-energy theorem — net work equals change in kinetic energy.<br><strong>Mathematical structure:</strong> The Fundamental Theorem of Calculus applied to Newton's Second Law.<br><strong>Connection:</strong> The derivation uses the chain rule to rewrite m(dv/dt) = m(dv/dx)v, giving Fv = d/dt(½mv²). Integrating over time: ∫Fv dt = ∫d/dt(½mv²) dt = ½mv₂² − ½mv₁² by FTC. Mathematically, the work is the integral of the rate of change of kinetic energy — FTC identifies the work as the net change. This is one of the most direct physical instantiations of the Fundamental Theorem of Calculus in classical mechanics."},
+  {w:6,d:"Jun 21",read:"K&K §4.3 (pp. 232–240). Conservative forces: a force is conservative if the work done is path-independent: W = ∫F·dr depends only on the endpoints. Equivalently: ∮F·dr = 0 for every closed loop. The potential energy V is defined by: W = −ΔV = V₁ − V₂, so F = −dV/dx (in 1D) or F = −∇V (in 3D).",log:false,lt:""},
+  {w:6,d:"Jun 22",read:"K&K §4.3 continued (pp. 240–248). Conservative vs. non-conservative forces. Gravity: conservative (V = mgy, F = −mg ĵ = −∇V ✓). Spring: conservative (V = ½kx², F = −kx = −dV/dx ✓). Friction: non-conservative (work done by friction depends on path length, not just endpoints). Verify each claim explicitly.",log:true,lt:"<strong>Physics topic:</strong> Conservative forces and potential energy — the gradient condition.<br><strong>Mathematical structure:</strong> Exact differential forms; the condition curl F = 0 for conservativity; F = −∇V as the gradient of a scalar.<br><strong>Connection:</strong> A force is conservative iff F·dr is an exact differential: there exists V such that F·dr = −dV. In 3D, the condition is curl F = 0 (the force field has no circulation). This is precisely the condition studied in Math Phase 4 for a differential form to be exact — Stokes' theorem then relates the line integral to a surface integral of the curl. Friction fails this test because ∮F_friction·dr ≠ 0: it always does negative work on a closed loop."},
+  {w:6,d:"Jun 23",read:"K&K §4.4 (pp. 248–254). Conservation of energy: for conservative forces, total energy E = KE + PE = ½mv² + V(x) is constant along every trajectory. Proof: dE/dt = mv(dv/dt) + (dV/dx)(dx/dt) = v·F + v·(−F) = 0. The energy is a first integral of the ODE of motion.",log:false,lt:""},
+  {w:6,d:"Jun 24",read:"K&K §4.5 (pp. 254–260). Energy diagrams: plot V(x) vs. x. A particle with energy E can only reach positions where V(x) ≤ E (turning points where v = 0). Equilibrium points: where V'(x) = 0. Stable equilibrium: V''(x) > 0 (local minimum). Unstable: V''(x) < 0 (local maximum). Draw for: (1) SHM (V = ½kx²); (2) a double-well potential.",log:true,lt:"<strong>Physics topic:</strong> Energy diagrams — reading the qualitative behavior of motion from the shape of V(x).<br><strong>Mathematical structure:</strong> Second derivative test for classifying critical points; turning points as zeros of kinetic energy.<br><strong>Connection:</strong> The energy diagram encodes the qualitative behavior of the ODE without solving it. Turning points (where E = V(x)) are positions where the kinetic energy vanishes — the particle momentarily stops. Equilibria (V'(x) = 0) are fixed points of the ODE; their stability is determined by V''(x₀): positive (local min) → stable, negative (local max) → unstable. This is a direct application of the second derivative test — the first physical instance of the classification of critical points by the sign of the second derivative."},
+  {w:6,d:"Jun 25",read:"K&K §4.5 continued (pp. 260–266). Small oscillations about a stable equilibrium x₀. Taylor expand: V(x) ≈ V(x₀) + ½V''(x₀)(x−x₀)². The force near x₀ is F ≈ −V''(x₀)(x−x₀). This is a Hooke's law spring with k_eff = V''(x₀). The natural frequency of small oscillations is ω₀ = √(V''(x₀)/m). Any stable equilibrium oscillates at this frequency.",log:false,lt:""},
+  // ── Week 7 ──
+  {w:7,d:"Jun 26",read:"K&K §4.6 (pp. 266–272). Non-conservative forces and energy dissipation. Work done by friction is W_friction = −f_k · d (negative, since friction opposes motion). The mechanical energy KE + PE decreases. Where does the energy go? — Into heat (thermal motion). Energy is conserved in total, but the mechanical energy decreases.",log:true,lt:"<strong>Physics topic:</strong> Non-conservative forces convert mechanical energy to thermal energy — dissipation.<br><strong>Mathematical structure:</strong> Non-exact differential forms; path-dependent line integrals; the concept of entropy as a measure of 'lost' work.<br><strong>Connection:</strong> The work done by friction ∮F_friction·dr < 0 around any closed loop — it always extracts energy from mechanical motion. Mathematically, the work form F_friction·dr is not exact: there is no potential function, and the line integral depends on the path (specifically, on its length). The energy 'lost' to friction goes into thermal motion — this motivates thermodynamics and eventually statistical mechanics. The measure-theoretic formulation of entropy will appear in Math Phase 9."},
+  {w:7,d:"Jun 27",read:"K&K §5.1 (pp. 271–278). Linear momentum: <em>p</em> = m<em>v</em>. Newton's Second Law rewritten: <em>F</em> = d<em>p</em>/dt. This is the more fundamental form — it applies even when mass varies (e.g. rockets). Impulse: <em>J</em> = ∫<em>F</em> dt = Δ<em>p</em>. A large force for a short time produces the same momentum change as a small force for a long time.",log:false,lt:""},
+  {w:7,d:"Jun 28",read:"K&K §5.1 continued (pp. 278–286). Conservation of momentum: if F_net = 0, then dp/dt = 0, so p = constant. For a system of particles: p_total = Σmᵢvᵢ = constant when no external forces act. Internal forces cancel in pairs by Newton's Third Law. Work through a collision example.",log:true,lt:"<strong>Physics topic:</strong> Conservation of momentum as a consequence of Newton's Third Law and spatial symmetry.<br><strong>Mathematical structure:</strong> First integral of the ODE system; Noether's theorem (previewed).<br><strong>Connection:</strong> Internal forces cancel in pairs (Newton's Third Law), so dp_total/dt = F_external. When F_external = 0, momentum is conserved — a first integral of the ODE system. Noether's theorem (Physics Phase 3) will explain why: momentum conservation follows from spatial translation invariance of the laws of physics. Every continuous symmetry of the action produces a conserved quantity — this is one of the deepest connections between geometry (symmetry groups) and analysis (first integrals)."},
+  {w:7,d:"Jun 29",read:"K&K §5.2 (pp. 286–294). Elastic collisions in 1D: both kinetic energy and momentum are conserved — two equations for two unknowns (v₁_final, v₂_final). Solve the system. Result: v₁' = (m₁−m₂)v₁/(m₁+m₂) + 2m₂v₂/(m₁+m₂). Verify special cases: m₁ = m₂ → the velocities exchange (billiard ball transfer).",log:false,lt:""},
+  {w:7,d:"Jun 30",read:"K&K §5.2 continued (pp. 294–300). Inelastic collisions: momentum conserved, kinetic energy not. The 'missing' kinetic energy goes into internal energy (deformation, heat). Perfectly inelastic: the objects stick together — maximum kinetic energy lost consistent with momentum conservation. Find: the final velocity for a perfectly inelastic collision.",log:true,lt:"<strong>Physics topic:</strong> Conservation laws constrain outcomes without determining them uniquely.<br><strong>Mathematical structure:</strong> Underdetermined systems; conservation laws as constraints reducing degrees of freedom.<br><strong>Connection:</strong> An elastic collision provides two equations (energy + momentum) for two unknowns — exactly determined. A perfectly inelastic collision provides only one equation (momentum) for two unknowns — but the additional condition that the objects stick reduces unknowns to one. Conservation laws constrain solutions without uniquely determining them; additional physical conditions (constraints, boundary conditions) are needed to close the system. This mirrors the mathematical principle that an ODE system requires as many equations as unknowns for a unique solution."},
+  {w:7,d:"Jul 1",read:"K&K §5.3 (pp. 300–308). Center of mass: R = (Σmᵢrᵢ)/(Σmᵢ). The equation of motion for the center of mass: M(d²R/dt²) = F_external. The center of mass moves as if all mass were concentrated there and all external forces acted on it. Internal forces have no effect on the CM motion.",log:false,lt:""},
+  {w:7,d:"Jul 2",read:"K&K §5.3 continued (pp. 308–316). Center of mass frame: a reference frame moving with the CM. In this frame, the total momentum is zero. The motion decomposes into: (1) CM motion (due to external forces) + (2) relative motion about CM (due to internal forces). This decomposition simplifies many problems.",log:true,lt:"<strong>Physics topic:</strong> The center of mass as a weighted average of positions; the CM frame as a natural reference frame.<br><strong>Mathematical structure:</strong> Weighted average / expected value; direct sum decomposition of the motion.<br><strong>Connection:</strong> The CM position R = (Σmᵢrᵢ)/M is a weighted average of positions with weights mᵢ/M summing to 1. Mathematically, this is the expected value of position for the discrete probability distribution given by the mass distribution — a first bridge between mechanics and probability theory. The decomposition of motion into CM + relative parts is a direct sum decomposition of the phase space into two uncoupled subsystems."},
+  // ── Week 8 ──
+  {w:8,d:"Jul 3",read:"K&K §5.4 (pp. 316–324). Rockets: variable-mass system. The rocket equation: m(dv/dt) = −u(dm/dt) where u is the exhaust velocity relative to the rocket and m decreases as fuel is burned. Rearranging: m dv = −u dm → integrate: v − v₀ = u ln(m₀/m). This is the Tsiolkovsky rocket equation.",log:false,lt:""},
+  {w:8,d:"Jul 4",read:"Review K&K Ch. 4–5 (momentum and energy). Summarise in a table: for each physical situation encountered (free fall, spring, collision, drag), write: (a) the ODE, (b) the conserved quantity (if any), (c) how the conservation law reduces the problem. This structured review deepens the conceptual picture.",log:true,lt:"<strong>Physics topic:</strong> Conservation laws as first integrals that reduce the order of the ODE.<br><strong>Mathematical structure:</strong> First integral; reduction of order; integrable systems.<br><strong>Connection:</strong> A conserved quantity E(x,v) = constant is a first-order ODE relating x and v — it reduces the original second-order ODE to a first-order one. For energy conservation in 1D: ½mv² + V(x) = E → v = dx/dt = ±√(2(E−V(x))/m) → this is separable and can be integrated to find t as a function of x. The existence of a first integral is the physical content of 'integrability': a system with n degrees of freedom and n first integrals can be solved by quadrature."},
+  {w:8,d:"Jul 5",read:"K&K §6.1 (pp. 329–336). Angular momentum of a point particle: L = r × p = r × mv. Torque: τ = r × F. The angular momentum equation: dL/dt = τ. This mirrors Newton's Second Law exactly: (p, F) ↔ (L, τ). For a central force (F parallel to r): τ = r × F = 0, so L = constant.",log:false,lt:""},
+  {w:8,d:"Jul 6",read:"K&K §6.1 continued (pp. 336–344). Angular momentum conservation for central forces. The orbit lies in the plane perpendicular to L (since L = r × p implies L·r = 0 — the position vector is always perpendicular to L). Kepler's Second Law: dA/dt = L/(2m) = constant (equal areas in equal times).",log:true,lt:"<strong>Physics topic:</strong> Angular momentum conservation for central forces; Kepler's second law as a geometric consequence.<br><strong>Mathematical structure:</strong> Conservation of a cross product (vector first integral); the orbit confined to a 2D plane.<br><strong>Connection:</strong> Angular momentum L = r × p is conserved when torque is zero. Since L·r = 0 always, the motion is confined to the plane perpendicular to L — a 2D subspace. The areal velocity dA/dt = |r × v|/2 = |L|/(2m) is constant (Kepler's Second Law). Mathematically, area swept is a geometric quantity computed from the cross product, and its constancy is a first integral of the 2D central force ODE — reducing the problem to a 1D radial equation."},
+  {w:8,d:"Jul 7",read:"K&K §6.2 (pp. 344–352). Fixed-axis rotation. For a rigid body rotating about a fixed axis: angular velocity ω (scalar); moment of inertia I = Σmᵢrᵢ² (discrete) or I = ∫r²dm (continuous). The equation of motion: τ = Iα where α = dω/dt. This is Newton's Second Law for rotation: τ = Iα ↔ F = ma.",log:false,lt:""},
+  // ── Week 9 ──
+  {w:9,d:"Jul 10",read:"K&K §6.2 continued (pp. 352–360). Computing I for standard objects: thin rod (I = mL²/3 about end, mL²/12 about centre), disk (I = ½mR²), ring (I = mR²). Parallel axis theorem: I = I_cm + Md² where d is the distance from the CM to the new axis. Verify the disk result by integration.",log:true,lt:"<strong>Physics topic:</strong> The moment of inertia as the second moment of the mass distribution with respect to the axis.<br><strong>Mathematical structure:</strong> Second moment of a measure; the role of the distribution of mass relative to an axis.<br><strong>Connection:</strong> The moment of inertia I = ∫r²dm is the second moment of the mass distribution with respect to the rotation axis. In probability, the variance of a random variable X is E[(X−μ)²] — also a second moment. The parallel axis theorem I = I_cm + Md² is the analogue of the variance formula Var(X+c) = Var(X) + c² for a constant shift — both express how a second moment changes when the reference point is shifted."},
+  {w:9,d:"Jul 11",read:"K&K §6.3 (pp. 360–368). The physical pendulum: a rigid body swinging about a fixed pivot. Equation of motion: τ = −Mgh sin(θ) = Iα → I(d²θ/dt²) = −Mgh sin(θ). This is a nonlinear ODE. For small angles, sin(θ) ≈ θ, giving I(d²θ/dt²) = −Mghθ — exactly SHM with ω = √(Mgh/I).",log:false,lt:""},
+  {w:9,d:"Jul 12",read:"K&K §6.3 continued (pp. 368–374). The linearisation argument. For any stable equilibrium θ₀ = 0, the equation of motion near equilibrium is linear (after Taylor expansion of sin(θ) ≈ θ). The linearised system is always SHM with frequency ω = √(V''(θ₀)/I). This is the general small-oscillations theorem — every stable equilibrium oscillates.",log:true,lt:"<strong>Physics topic:</strong> Linearisation of a nonlinear ODE about a stable equilibrium produces SHM.<br><strong>Mathematical structure:</strong> Taylor expansion; linearisation; the derivative as best linear approximation.<br><strong>Connection:</strong> The pendulum equation d²θ/dt² = −(g/L)sin(θ) is nonlinear. Linearisation near θ = 0 uses sin(θ) ≈ θ (first-order Taylor expansion) to produce the linear ODE d²θ/dt² = −(g/L)θ — exactly SHM. The derivative is the best linear approximation to a function at a point; linearisation of an ODE replaces the nonlinear right-hand side by its derivative (Jacobian) at the equilibrium. Stability of the equilibrium then depends on eigenvalues of the linearised system — a central technique in the qualitative theory of ODEs (Math Phase 8)."},
+  {w:9,d:"Jul 13",read:"K&K §6.4 (pp. 374–382). Rolling without slipping: the constraint v_cm = Rω links translational velocity to angular velocity. Equations of motion for a rolling disk: F_net = Ma_cm (translation), τ_friction = Iα (rotation), plus the constraint a_cm = Rα. Friction provides the torque that causes rolling. Solve for the acceleration.",log:false,lt:""},
+  {w:9,d:"Jul 14",read:"K&K §6.4 continued (pp. 382–390). The constraint v_cm = Rω reduces the degrees of freedom from two (x and θ) to one. Instead of two coupled ODEs, we get one ODE for the constrained system. The effective moment of inertia appears: F = (M + I/R²)a_cm. Verify this for a solid disk (I = ½MR²): the effective mass is 3M/2.",log:true,lt:"<strong>Physics topic:</strong> The rolling constraint reduces the number of degrees of freedom from two to one.<br><strong>Mathematical structure:</strong> Holonomic constraint; reduction of configuration space dimension; Lagrange multiplier (the friction force).<br><strong>Connection:</strong> The rolling constraint v = Rω is a holonomic constraint: it reduces the 2D configuration space (x, θ) to a 1D submanifold (the constraint surface). The friction force is a Lagrange multiplier enforcing the constraint. In the Lagrangian formalism (Physics Phase 3), constraints are handled by choosing generalised coordinates on the constraint surface, eliminating the Lagrange multiplier entirely. This is the systematic version of the ad hoc constraint substitution performed here."},
+  {w:9,d:"Jul 15",read:"K&K §6.5 (pp. 390–398). Rotational kinetic energy: KE_rot = ½Iω². Total energy for rolling: E = ½Mv²_cm + ½Iω² = ½(M + I/R²)v²_cm. Rotational kinetic energy is converted from potential energy during rolling downhill — less acceleration than sliding (because some energy goes into rotation). Verify with an energy argument.",log:false,lt:""},
+  {w:9,d:"Jul 16",read:"K&K §6.5 continued (pp. 398–404). Energy conservation for rolling motion: a disk rolling down a ramp gains both translational and rotational KE from the loss of PE. Compare: a sliding frictionless block and a rolling disk starting from the same height. Which reaches the bottom faster? By how much? Verify by energy conservation alone.",log:true,lt:"<strong>Physics topic:</strong> The kinetic energy splits into translational (½Mv²) and rotational (½Iω²) parts — two independent quadratic forms.<br><strong>Mathematical structure:</strong> Direct sum decomposition of kinetic energy; quadratic form on the direct sum of translational and rotational phase spaces.<br><strong>Connection:</strong> The total kinetic energy E = ½Mv²_cm + ½Iω² is the sum of two independent quadratic forms, one on the translational phase space (x, v) and one on the rotational phase space (θ, ω). This is a direct sum decomposition: the full phase space (x, v, θ, ω) splits into two independent subsystems. Each subsystem has its own energy — this additivity of energy across independent modes is the physical basis for equipartition in statistical mechanics."},
+  // ── Week 10 ──
+  {w:10,d:"Jul 17",read:"K&K §7.1 (pp. 401–410). Review: the three conservation laws — energy (E), linear momentum (p), angular momentum (L). Conditions for each to be conserved: energy ↔ no non-conservative forces; momentum ↔ no net external force; angular momentum ↔ no net external torque. Tabulate with one physical example for each.",log:false,lt:""},
+  {w:10,d:"Jul 18",read:"K&K §7.1 continued (pp. 410–418). The three conservation laws as consequences of three symmetries: energy ↔ time-translation invariance (physics doesn't change over time); momentum ↔ space-translation invariance (physics doesn't depend on location); angular momentum ↔ rotational invariance (physics doesn't depend on direction). This is Noether's theorem — to be proved in Physics Phase 3.",log:true,lt:"<strong>Physics topic:</strong> The three conservation laws correspond to three symmetries of the laws of physics.<br><strong>Mathematical structure:</strong> Noether's theorem (previewed); one-parameter symmetry group → conserved quantity.<br><strong>Connection:</strong> Each conservation law corresponds to a continuous symmetry: energy ↔ time translation, momentum ↔ space translation, angular momentum ↔ rotation. Noether's theorem states that each continuous symmetry of the action produces a conserved quantity. The mathematical structure is: a one-parameter group of transformations G acting on the configuration space, leaving the action invariant, produces a first integral. The groups here are ℝ (time translations), ℝ³ (space translations), and SO(3) (rotations) — all of which appear as Lie groups in Math Phase 6."},
+  {w:10,d:"Jul 19",read:"K&K §7.2 (pp. 418–426). Thought experiments on conservation laws. A bomb explodes: momentum of fragments is conserved. An isolated system: total energy, momentum, and angular momentum are constant. Use conservation laws alone (without solving ODEs) to predict the outcome of: (1) a 1D collision; (2) a rotating skater pulling her arms in.",log:false,lt:""},
+  {w:10,d:"Jul 20",read:"K&K §7.3 (pp. 426–436). Two-body problem. Two masses m₁, m₂ attracting each other via F₁₂ = −F₂₁. Transform to: CM position R (free motion) and relative position r = r₁ − r₂ (governed by a one-body ODE with reduced mass μ = m₁m₂/(m₁+m₂)). The two-body problem reduces exactly to one-body problems.",log:true,lt:"<strong>Physics topic:</strong> The two-body problem reduces to two one-body problems via a change of coordinates.<br><strong>Mathematical structure:</strong> Change of variables decoupling a system of ODEs; reduced mass as a consequence of the CM frame.<br><strong>Connection:</strong> Transforming to (R, r) coordinates decouples the two-body ODE into: M(d²R/dt²) = 0 (CM moves freely) and μ(d²r/dt²) = F(r) (relative motion under the inter-particle force). The ODE system decouples — this is a change of basis in phase space that simultaneously diagonalises the kinetic energy. Mathematically, the transformation (r₁, r₂) → (R, r) is a linear change of variables that separates the ODE into independent components — a physical instance of block-diagonalisation."},
+  {w:10,d:"Jul 21",read:"K&K §7.3 continued (pp. 436–444). Central force motion: μ(d²r/dt²) = F(r)r̂. Angular momentum L = μr²(dθ/dt) is conserved (no torque). This reduces the 2D problem to 1D radial motion using the effective potential: E = ½μṙ² + V_eff(r) where V_eff(r) = V(r) + L²/(2μr²).",log:false,lt:""},
+  {w:10,d:"Jul 22",read:"K&K §7.3 continued (pp. 444–452). Effective potential analysis. The centrifugal term L²/(2μr²) acts as a repulsive barrier at small r. For the gravitational potential V(r) = −GMm/r: the effective potential has a minimum at r = L²/(GMmμ), corresponding to circular orbit. Orbits below/above this energy: bound (ellipses), escape (parabola/hyperbola).",log:true,lt:"<strong>Physics topic:</strong> The effective potential reduces 2D central force motion to a 1D energy diagram problem.<br><strong>Mathematical structure:</strong> Reduction of order by a first integral (angular momentum); effective potential as a modified scalar potential.<br><strong>Connection:</strong> Conservation of angular momentum L provides a first integral that reduces the 2D ODE to 1D: the radial motion satisfies ½μṙ² + V_eff(r) = E. The centrifugal term L²/(2μr²) comes from the angular kinetic energy — it becomes part of the effective potential. Qualitative analysis of the orbit type (bound/unbound) follows from the energy diagram of V_eff(r) — the same graphical method from §4.5, now applied to the reduced 1D problem. This is the method of first integrals in action."},
+  {w:10,d:"Jul 23",read:"K&K §7.4 (pp. 452–460). Kepler's first law: under a 1/r² attractive force, bound orbits are ellipses. The derivation uses the effective potential and the conservation of energy + angular momentum. The orbit equation is r(θ) = L²/(GMmμ) / (1 + ε cosθ) — a conic section with eccentricity ε determined by the energy.",log:false,lt:""},
+  // ── Week 11 ──
+  {w:11,d:"Jul 24",read:"K&K §7.4 continued (pp. 460–466). Orbit classification by energy: E < 0 → ε < 1 → ellipse (bound); E = 0 → ε = 1 → parabola (escape); E > 0 → ε > 1 → hyperbola (scatter). The dividing energy E = 0 is the escape energy. Compute: escape velocity from Earth at the surface.",log:true,lt:"<strong>Physics topic:</strong> Kepler orbits classified by energy into ellipses, parabolas, and hyperbolas — the conic sections.<br><strong>Mathematical structure:</strong> Conic sections as level curves of a quadratic form; classification by sign of a discriminant.<br><strong>Connection:</strong> The orbit types (ellipse, parabola, hyperbola) are the three conic sections, classified by the sign of the energy E (negative, zero, positive). The orbit equation r(θ) = p/(1 + ε cosθ) is the general conic section in polar form. Mathematically, conic sections are level sets of a quadratic form Ax² + Bxy + Cy² = D, classified by the discriminant B² − 4AC < 0 (ellipse), = 0 (parabola), > 0 (hyperbola). The same discriminant condition appears in the classification of second-order ODEs and in the classification of critical points."},
+  {w:11,d:"Jul 25",read:"Introduction to phase space (roadmap §Weeks 9–13). Phase space for 1D motion: the state of the system is a point (x, v) in the 2D plane ℝ². Newton's second law defines a vector field on this plane: at each point (x, v), the 'velocity' vector (the rate of change of the state) is (ẋ, v̇) = (v, F(x,v)/m). The trajectory is an integral curve of this vector field.",log:false,lt:""},
+  {w:11,d:"Jul 26",read:"Phase portraits. Draw the vector field and integral curves (phase trajectories) for: (1) Free particle (F = 0): straight horizontal lines. (2) SHM (F = −kx): ellipses, traversed counterclockwise. (3) Particle in a double-well potential V(x) = x⁴ − x²: two stable equilibria (ellipses) and one unstable equilibrium (a saddle point with a separatrix).",log:true,lt:"<strong>Physics topic:</strong> Phase space and the vector field whose integral curves are the trajectories of the mechanical system.<br><strong>Mathematical structure:</strong> Autonomous ODE as a vector field; integral curves of the vector field; flow generated by the vector field.<br><strong>Connection:</strong> Newton's second law (ẋ, v̇) = (v, F(x,v)/m) defines a vector field <em>X</em> on the phase plane ℝ². A solution x(t) with initial condition (x₀, v₀) is an integral curve of <em>X</em> — a curve whose tangent at each point equals <em>X</em>. The flow φ_t maps each initial condition to its position at time t. Uniqueness of solutions (Picard–Lindelöf) implies that two integral curves cannot cross — a fundamental geometric fact about ODEs."},
+  {w:11,d:"Jul 27",read:"Phase portraits: fixed points and stability. A fixed point is a state (x*, v*) where the vector field vanishes — so the system remains there forever. For the ODE (ẋ, v̇) = (v, F(x)/m): fixed points have v* = 0 and F(x*) = 0 (equilibrium positions with zero velocity). Stability: determined by the behaviour of nearby trajectories.",log:false,lt:""},
+  {w:11,d:"Jul 28",read:"Phase portrait stability analysis. Linearise the vector field at a fixed point (x*, 0): the Jacobian matrix is [[0, 1], [F'(x*)/m, 0]]. Eigenvalues: λ = ±√(F'(x*)/m). If F'(x*) < 0 (stable equilibrium): λ = ±iω — purely imaginary → ellipses (centres). If F'(x*) > 0 (unstable): λ = ±σ — real with opposite signs → saddle point.",log:true,lt:"<strong>Physics topic:</strong> Stability of equilibria determined by eigenvalues of the linearised vector field (Jacobian).<br><strong>Mathematical structure:</strong> Eigenvalues of the Jacobian matrix at a fixed point; centre (imaginary eigenvalues) vs. saddle (real eigenvalues of opposite sign).<br><strong>Connection:</strong> Near a fixed point, the nonlinear ODE is approximated by its linearisation — the Jacobian matrix. The eigenvalues of the Jacobian determine the local phase portrait: purely imaginary eigenvalues → centre (neutral stability, ellipses); real eigenvalues of opposite sign → saddle (unstable); complex eigenvalues with negative real part → spiral sink (stable with damping). This eigenvalue classification of equilibria is a central result in the qualitative theory of ODEs — the Hartman–Grobman theorem (Math Phase 8)."},
+  {w:11,d:"Jul 29",read:"Damped oscillator phase portrait. The damped SHO (ẋ = v, v̇ = −ω₀²x − 2γv) has a fixed point at the origin. Jacobian eigenvalues: −γ ± √(γ²−ω₀²). For underdamped (γ < ω₀): complex eigenvalues −γ ± iω₁ → spiral sink (trajectories spiral inward). For overdamped (γ > ω₀): two negative real eigenvalues → stable node. Sketch both phase portraits.",log:false,lt:""},
+  {w:11,d:"Jul 30",read:"Phase portrait of the nonlinear pendulum (full, not linearised). The phase plane (θ, ω) has fixed points at (nπ, 0) for all integers n. At θ = 0 (stable): centre. At θ = π (unstable): saddle point. The saddle's stable and unstable manifolds form the separatrix — the boundary between oscillation and full rotation. Sketch the full portrait carefully.",log:true,lt:"<strong>Physics topic:</strong> The separatrix divides the phase portrait into qualitatively distinct regions — oscillation vs. full rotation.<br><strong>Mathematical structure:</strong> Stable and unstable manifolds of a saddle point; topological distinction between phase portrait regions.<br><strong>Connection:</strong> The separatrix is the stable manifold of the saddle at (π, 0) — the set of trajectories that approach the saddle as t → ∞. Trajectories on opposite sides of the separatrix have qualitatively different behavior (bounded oscillation vs. unbounded rotation). This is a topological distinction, not merely a quantitative one: the two regions are not homeomorphic. Topological properties of phase portraits (separatrices, homoclinic orbits, index theory) are studied rigorously in dynamical systems, which is closely related to differential topology."},
+  // ── Week 12 ──
+  {w:12,d:"Jul 31",read:"Consolidation: reread K&K §1.1–2.6. Focus on the mathematical structure underlying the physics. For each section, write one sentence identifying the mathematical concept being used. Aim for 10 sentences covering: derivative, integral, ODE, vector space, linear combination, basis, inner product, polar coordinates, limit, and eigenvalue.",log:false,lt:""},
+  {w:12,d:"Aug 1",read:"Consolidation: reread K&K §3.5–3.6 (SHM, damped, driven). Review all three phase portraits. Make sure you can move fluidly between: (1) the ODE; (2) the analytic solution; (3) the phase portrait. These three representations of the same system are three different mathematical languages for the same physical content.",log:true,lt:"<strong>Physics topic:</strong> The SHO ODE, its analytic solution, and its phase portrait are three representations of the same system.<br><strong>Mathematical structure:</strong> Linear ODE with constant coefficients; 2D solution space spanned by sin and cos; ellipses in phase space.<br><strong>Connection:</strong> Newton's second law gives the ODE d²x/dt² = −ω²x. Analytically, the general solution is A cos(ωt) + B sin(ωt) — a 2D vector space of functions, spanned by two eigenfunctions of d²/dt². In phase space, the solutions are ellipses — level curves of the energy quadratic form ½mv² + ½kx². Three representations: algebraic (ODE), analytic (eigenfunction expansion), geometric (phase portrait). All three are essential to mathematical physics."},
+  {w:12,d:"Aug 2",read:"Consolidation: reread K&K §4.1–5.3 (work, energy, momentum). Create a concept map: connect 'conservative force' → 'potential energy' → 'conservation of energy' → 'first integral' → 'phase space level set'. Connect 'Newton's Third Law' → 'internal forces cancel' → 'conservation of momentum' → 'CM motion decoupled'.",log:false,lt:""},
+  {w:12,d:"Aug 3",read:"Consolidation: reread K&K §6.1–6.5 (angular momentum, rotation). Focus on the structural analogy: (F, p) for translation ↔ (τ, L) for rotation. In both cases: rate of change of quantity = applied agent; agent is zero → quantity conserved. The mathematical structure — an ODE whose source term vanishes implies a conserved quantity — is the same in both cases.",log:true,lt:"<strong>Physics topic:</strong> The translational and rotational equations of motion share the same algebraic structure.<br><strong>Mathematical structure:</strong> Structural analogy; two instances of the same abstract pattern (F = ṗ and τ = L̇).<br><strong>Connection:</strong> Newton's Second Law F = dp/dt and the angular momentum equation τ = dL/dt have identical mathematical structure. In both cases: a vector quantity (p or L) changes at a rate equal to a source term (F or τ); when the source vanishes, the quantity is conserved. This is a physical instance of a mathematical analogy — the same abstract pattern appears in two different physical contexts. Recognising such patterns is a core mathematical skill; the abstract pattern here is 'a quantity whose time derivative is a given source' — a linear ODE in a vector space."},
+  {w:12,d:"Aug 4",read:"Consolidation: reread K&K §7.1–7.4 (conservation laws, phase space). Review the three conservation laws, their symmetry origins, and the central force reduction. Pay attention to the role of each conservation law in reducing the ODE: energy reduces 2nd-order to 1st-order; angular momentum reduces 2D to 1D (effective potential).",log:false,lt:""},
+  {w:12,d:"Aug 5",read:"Revisit phase portraits. Draw from memory (no notes): (1) Free particle phase portrait. (2) SHM phase portrait. (3) Damped SHO spiral. (4) Pendulum full portrait with separatrix. For each: label the fixed points, identify the eigenvalues of the linearised system, and describe the qualitative behavior near each fixed point.",log:true,lt:"<strong>Physics topic:</strong> Phase portraits encode the complete qualitative behaviour of a dynamical system.<br><strong>Mathematical structure:</strong> Flow generated by a vector field; fixed points classified by eigenvalues; separatrices as stable/unstable manifolds.<br><strong>Connection:</strong> The phase portrait is a geometric representation of the ODE as a vector field. Fixed points (where the field vanishes) are classified by the eigenvalues of the Jacobian: centres (imaginary), saddles (real, opposite sign), sinks (negative real or complex with negative real part). Separatrices (stable/unstable manifolds of saddles) divide the portrait into regions of qualitatively distinct behavior. This geometric view of ODEs — central to dynamical systems theory — is the physical motivation for the qualitative theory of ODEs in Math Phase 8."},
+  {w:12,d:"Aug 6",read:"Read ahead: preview of Physics Phase 2. The topic is oscillations and waves. The SHO (already studied) is the atom of wave physics. The next step: many coupled oscillators. When N → ∞, a string of coupled oscillators becomes the wave equation ∂²y/∂t² = c²(∂²y/∂x²) — a PDE. The key idea: normal modes of vibration are eigenfunctions of the spatial differential operator.",log:false,lt:""},
+  // ── Week 13 ──
+  {w:13,d:"Aug 7",read:"Synthesis: the ODE as the equation of motion. Review all force laws encountered: (1) constant force F₀ → polynomial solution; (2) spring force −kx → sinusoidal solution; (3) drag −bv → exponential; (4) spring + drag → exponentially decaying sinusoid. Each force law produces a qualitatively distinct solution family. Write a summary table.",log:true,lt:"<strong>Physics topic:</strong> The type of force law determines the class of solutions to the ODE of motion.<br><strong>Mathematical structure:</strong> Classification of linear ODEs by their characteristic roots; solution families determined by the forcing.<br><strong>Connection:</strong> The force law F(x, v, t) determines the right-hand side of Newton's ODE m(d²x/dt²) = F. For linear F with constant coefficients, the characteristic equation classifies solutions: constant F → polynomial, spring F = −kx → sinusoidal (purely imaginary roots), drag + spring → damped sinusoidal (complex roots with negative real part). This is the physical content of the theory of linear ODEs with constant coefficients — each case corresponds to a different position of the characteristic roots in the complex plane."},
+  {w:13,d:"Aug 8",read:"Synthesis: conservation laws as first integrals. Review: energy E(x,v) = ½mv² + V(x) and angular momentum L = μr²θ̇ are functions on phase space that are constant along trajectories. Each one is a first-order constraint on (x, v) or (r, θ, ṙ, θ̇) — reducing the dimension of the trajectory by one. Two conservation laws reduce a 2D phase space to a 0D point (completely determined up to sign).",log:true,lt:"<strong>Physics topic:</strong> Conservation laws as level-set constraints that reduce the dimension of the accessible phase space.<br><strong>Mathematical structure:</strong> First integrals of an ODE; level sets of conserved functions; integrable systems.<br><strong>Connection:</strong> A conserved quantity E(x,v) = const. defines a codimension-1 submanifold (a surface) in phase space — the accessible region. Two independent conserved quantities restrict the trajectory to the intersection of two surfaces — typically a curve. In general, n independent first integrals for a system with n degrees of freedom (2n-dimensional phase space) restrict the trajectory to an n-dimensional torus. This is Liouville's theorem on integrable systems — the mathematical framework for completely integrable Hamiltonian systems (Physics Phase 3)."},
+  {w:13,d:"Aug 9",read:"Synthesis: superposition and linearity. Compile all instances of superposition encountered: (1) vector decomposition; (2) projectile motion; (3) solutions of linear ODEs; (4) Fourier series preview. The common thread: a linear operation applied to a sum equals the sum of the operation applied to each term.",log:true,lt:"<strong>Physics topic:</strong> Superposition as the physical manifestation of linearity — spanning all instances from vectors to ODE solutions.<br><strong>Mathematical structure:</strong> Linear operator; linearity condition L(αf + βg) = αL(f) + βL(g); solution space as a vector space.<br><strong>Connection:</strong> Linearity appears throughout: vector decomposition (ℝ³ = direct sum of axes), projectile motion (independent x and y), solution space of linear ODEs (a vector space of functions), and the principle that the response to a sum of forces equals the sum of responses. This last principle is the physical origin of Fourier analysis: any periodic force decomposes into sinusoids, and the response to each can be computed separately. The mathematical foundation — that solutions of a linear ODE form a vector space — is what makes the spectral decomposition into eigenfunctions possible."},
+  {w:13,d:"Aug 10",read:"Synthesis: the geometric view of ODEs. Review the concept of a vector field on phase space, integral curves, fixed points, and the flow map φ_t. Understand: the phase portrait is a complete picture of all solutions of the ODE simultaneously. The flow map φ_t: phase space → phase space moves every state forward by time t.",log:true,lt:"<strong>Physics topic:</strong> Newton's Second Law as a vector field on phase space whose integral curves are all possible trajectories.<br><strong>Mathematical structure:</strong> Autonomous ODE as a vector field; the flow φ_t as a one-parameter group of diffeomorphisms.<br><strong>Connection:</strong> The phase flow φ_t is a one-parameter family of maps on phase space: φ_t(x₀, v₀) = (x(t), v(t)) is the state at time t starting from (x₀, v₀). The group property φ_{s+t} = φ_s ∘ φ_t holds (composition of flows). For Hamiltonian systems (conservative forces), Liouville's theorem states that φ_t preserves the area of any region in phase space. This preservation is the physical origin of the symplectic structure — the subject of Physics Phase 3 and the geometry underlying Hamiltonian mechanics."},
+  {w:13,d:"Aug 11",read:"Synthesis: preview of Phase 2. The driven oscillator equation has a sinusoidal particular solution at each frequency Ω. If F(t) = Σ F_n e^{inωt} (Fourier series), then by linearity the response is x(t) = Σ A(nω)F_n e^{i(nωt+φ_n)}. This is the physical origin of Fourier analysis: sinusoidal decomposition of forces + linearity of the ODE = decomposition of the response.",log:true,lt:"<strong>Physics topic:</strong> Arbitrary periodic forces decompose into sinusoids; the linear ODE responds to each independently — this is Fourier analysis at the physical level.<br><strong>Mathematical structure:</strong> Fourier series as eigenfunction expansion of a periodic function; superposition of ODE solutions.<br><strong>Connection:</strong> The eigenfunctions of the operator d²/dt² on periodic functions are e^{inωt} (or equivalently sin(nωt) and cos(nωt)). Any periodic function can be expanded in these eigenfunctions (Fourier series). Because the ODE is linear, the response to a sum is the sum of responses — so the response to an arbitrary periodic force is the sum of sinusoidal responses. This is the physical motivation for Fourier analysis, which will be developed rigorously in Physics Phase 2 and mathematically in Math Phase 9 (measure theory and Hilbert space theory)."},
+  {w:13,d:"Aug 12",read:"Final log review. Read all log entries written during Phase 1. For each, mark: (G) = the connection is clear and correct; (U) = still unclear or uncertain; (Q) = raises an open question for Phase 2 or beyond. The 'U' and 'Q' entries are as valuable as the 'G' entries — they mark the frontier of current understanding.",log:false,lt:""},
+  {w:13,d:"Aug 13",read:"K&K summary review. Write a one-paragraph summary of each chapter covered (Ch. 1–7) from memory, without notes. Each paragraph should name: (1) the physics topic; (2) the mathematical structure it instantiates; (3) the connection to the mathematics roadmap. This exercise identifies gaps. Fill gaps by rereading the relevant section.",log:false,lt:""},
+  {w:13,d:"Aug 14",read:"Phase 1 complete — read ahead. Read the opening pages of K&K Ch. 8 (Simple Harmonic Oscillator revisited, or the Wave equation preview) and/or the first pages of the roadmap description of Physics Phase 2. Understand what is coming: many coupled oscillators, the wave equation, and Fourier analysis.",log:true,lt:"<strong>Physics topic:</strong> Phase 1 complete — synthesis of all structures encountered over 92 days.<br><strong>Mathematical structure:</strong> Summary of: real vector space (ℝ³), derivative as linear map, ODE and initial value problem, first integral / conserved quantity, eigenvalue equation, phase space as geometric object, vector field and flow, linearisation and stability.<br><strong>Connection:</strong> Physics Phase 1 has instantiated seven mathematical structures that will be formalised in the mathematics roadmap: (1) ℝ³ as a real vector space (Math Phase 1); (2) derivative and integral (Math Phase 2); (3) ODE and Picard–Lindelöf (Math Phase 5 and 8); (4) eigenvalue equation for d²/dt² — precursor to spectral theorem (Math Phase 3 and 11); (5) phase space as a manifold with vector field (Math Phase 4 and 12); (6) conservation laws as first integrals (Math Phase 8); (7) Fourier eigenfunction expansion preview (Math Phase 9 and Physics Phase 2). Physics Phase 2 begins 15 August 2026."},
+];
+
+const WEEKS = [
+  {label:"Wk 1",  dates:"May 15–21",   days:[0,6]},
+  {label:"Wk 2",  dates:"May 22–28",   days:[7,13]},
+  {label:"Wk 3",  dates:"May 29–Jun 4",days:[14,20]},
+  {label:"Wk 4",  dates:"Jun 5–11",    days:[21,27]},
+  {label:"Wk 5",  dates:"Jun 12–18",   days:[28,34]},
+  {label:"Wk 6",  dates:"Jun 19–25",   days:[35,41]},
+  {label:"Wk 7",  dates:"Jun 26–Jul 2",days:[42,48]},
+  {label:"Wk 8",  dates:"Jul 3–9",     days:[49,55]},
+  {label:"Wk 9",  dates:"Jul 10–16",   days:[56,62]},
+  {label:"Wk 10", dates:"Jul 17–23",   days:[63,69]},
+  {label:"Wk 11", dates:"Jul 24–30",   days:[70,76]},
+  {label:"Wk 12", dates:"Jul 31–Aug 6",days:[77,83]},
+  {label:"Wk 13", dates:"Aug 7–14",    days:[84,91]},
+];
+
+const DEL_NOTES = [
+  {range:[0,13],   text:"<strong>Weeks 1–2 (Kinematics):</strong> K&K Ch. 1. Focus: vectors as a real vector space, derivative as a limit, velocity and acceleration chains, polar coordinate frames. Log target: 7 entries by end of Week 2."},
+  {range:[14,27],  text:"<strong>Weeks 3–4 (Newton's Laws):</strong> K&K Ch. 2–3. Focus: Newton's Second Law as a second-order ODE, SHM as an eigenvalue equation, damped/driven oscillations. Log target: 14 entries by end of Week 4."},
+  {range:[28,41],  text:"<strong>Weeks 5–6 (Forces & Energy):</strong> K&K Ch. 3–4. Focus: exponential solutions, resonance as an eigenvalue singularity, conservative forces as exact differentials, energy diagrams. Log target: 22 entries by end of Week 6."},
+  {range:[42,55],  text:"<strong>Weeks 7–8 (Momentum):</strong> K&K Ch. 4–5. Focus: momentum as a first integral, Noether's theorem preview, center of mass as a weighted average, the two-body reduction. Log target: 31 entries by end of Week 8."},
+  {range:[56,69],  text:"<strong>Weeks 9–10 (Rotation & Conservation):</strong> K&K Ch. 6–7. Focus: moment of inertia as second moment of a measure, linearisation, Kepler orbits as conic sections, effective potential. Log target: 41 entries by end of Week 10."},
+  {range:[70,83],  text:"<strong>Weeks 11–12 (Phase Space):</strong> Phase portraits, fixed points, eigenvalue stability, separatrices, Liouville's theorem preview. Consolidation of all seven mathematical structures. Log target: 46 entries by end of Week 12 (above minimum)."},
+  {range:[84,91],  text:"<strong>Week 13 (Synthesis):</strong> Final synthesis log entries. Minimum 45 log entries required by Day 92. Read ahead to Physics Phase 2. Physics Phase 2 begins 15 August 2026."},
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+
+// May 15 2026 is a Friday — day-name offset
+const DAY_NAMES = ['Fri','Sat','Sun','Mon','Tue','Wed','Thu'];
+
+let curWeek = 0;
+let curDay  = 0;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+function getDelNote(idx) {
+  for (const d of DEL_NOTES)
+    if (idx >= d.range[0] && idx <= d.range[1]) return d.text;
+  return '';
+}
+
+function countLogUpTo(idx) {
+  let c = 0;
+  for (let i = 0; i <= idx; i++) if (DAYS[i].log) c++;
+  return c;
+}
+
+function getTotalLogCount() {
+  return DAYS.filter(d => d.log).length;
+}
+
+function getTodayIdx() {
+  const today = new Date();
+  const start = new Date('2026-05-15T00:00:00');
+  const diff  = Math.floor((today - start) / 86400000);
+  return (diff >= 0 && diff <= 91) ? diff : -1;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+
+function initToday() {
+  const today = new Date();
+  const start = new Date('2026-05-15T00:00:00');
+  const end   = new Date('2026-08-14T00:00:00');
+
+  document.getElementById('today-footer').textContent =
+    today.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'long', year:'numeric'});
+
+  if (today < start || today > end) {
+    curDay = today > end ? 91 : 0;
+  } else {
+    curDay = Math.min(Math.max(Math.floor((today - start) / 86400000), 0), 91);
+  }
+
+  for (let w = 0; w < WEEKS.length; w++) {
+    if (curDay >= WEEKS[w].days[0] && curDay <= WEEKS[w].days[1]) {
+      curWeek = w; break;
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────────────────────
+
+function renderWeekList() {
+  const wl = document.getElementById('week-list');
+  wl.innerHTML = '';
+  WEEKS.forEach((w, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'week-btn' + (i === curWeek ? ' active' : '');
+    btn.innerHTML = `<span>${w.label}</span><span class="wk-num">${w.dates}</span>`;
+    btn.onclick = () => { curWeek = i; curDay = WEEKS[i].days[0]; render(); };
+    wl.appendChild(btn);
+  });
+  const active = wl.querySelector('.active');
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function renderDayStrip() {
+  const strip = document.getElementById('day-strip');
+  strip.innerHTML = '';
+  const w = WEEKS[curWeek];
+  const todayIdx = getTodayIdx();
+
+  for (let i = w.days[0]; i <= w.days[1]; i++) {
+    const day  = DAYS[i];
+    const btn  = document.createElement('button');
+    const isToday  = i === todayIdx;
+    const isActive = i === curDay;
+    btn.className =
+      'day-btn' +
+      (isActive  ? ' active'  : '') +
+      (isToday   ? ' today'   : '') +
+      (day.log   ? ' log-day' : '');
+    btn.innerHTML = `
+      <div class="day-name">${DAY_NAMES[i % 7]}</div>
+      <div class="day-date-lbl">${day.d}</div>
+    `;
+    btn.onclick = () => { curDay = i; render(); };
+    strip.appendChild(btn);
+  }
+}
+
+function renderContent() {
+  const day      = DAYS[curDay];
+  const dayNum   = curDay + 1;
+  const logCount = countLogUpTo(curDay);
+  const pct      = (dayNum / 92 * 100);
+
+  // Progress
+  document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+  document.getElementById('progress-label').textContent =
+    `Day ${dayNum} of 92 — ${Math.round(pct)}% of Phase 1`;
+  document.getElementById('progress-pct').textContent = pct.toFixed(1) + '%';
+
+  // Log pill
+  document.getElementById('log-pill').textContent =
+    `Intuition log: ${logCount} of 45 minimum entries`;
+
+  // Week / day header
+  document.getElementById('week-label').textContent =
+    `Week ${curWeek + 1} — ${WEEKS[curWeek].dates}, 2026`;
+  document.getElementById('day-global').textContent =
+    `Day ${dayNum} · ${dayNum} hrs logged`;
+
+  // Reading card
+  document.getElementById('read-body').innerHTML = day.read;
+
+  // Log card
+  const logCard  = document.getElementById('log-card');
+  const logIcon  = document.getElementById('log-icon');
+  const logTrack = document.getElementById('log-track');
+  const logBadge = document.getElementById('log-entry-badge');
+  const logBody  = document.getElementById('log-body');
+
+  if (day.log) {
+    logCard.className  = 'task-card log-active';
+    logIcon.textContent = '✍️';
+    logIcon.className   = 'card-icon icon-log';
+    logTrack.textContent = 'Intuition Log Entry';
+    logTrack.className  = 'card-track track-log';
+    logBadge.innerHTML  = `<span class="log-entry-badge">Entry #${logCount}</span>`;
+    logBody.innerHTML   = day.lt;
+  } else {
+    logCard.className  = 'task-card log-inactive';
+    logIcon.textContent = '📋';
+    logIcon.className   = 'card-icon icon-nolog';
+    logTrack.textContent = 'Log Entry';
+    logTrack.className  = 'card-track track-nolog';
+    logBadge.innerHTML  = '';
+    logBody.innerHTML   = '<span class="no-log-text">No log entry required today. Spend the full hour on reading and annotation.</span>';
+  }
+
+  // Deliverable bar
+  document.getElementById('del-bar').innerHTML = getDelNote(curDay);
+}
+
+function render() {
+  renderWeekList();
+  renderDayStrip();
+  renderContent();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────────────────────────
+
+initToday();
+render();
+</script>
+</body>
+</html>
